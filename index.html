@@ -1,2074 +1,438 @@
 <!doctype html>
 <html lang="ko">
   <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MXene 기반 화장품 제형 분산 안정성-항산화 촉매 활성 시뮬레이터</title>
-    <style>
-      :root {
-        --bg: #f4f7f8;
-        --surface: #ffffff;
-        --surface-strong: #eef4f5;
-        --ink: #172126;
-        --muted: #60727a;
-        --line: #d7e1e5;
-        --accent: #0d8f8a;
-        --accent-dark: #086b70;
-        --stable: #1f9d67;
-        --warn: #d9821f;
-        --danger: #c9342f;
-        --neutral: #52616b;
-        --shadow: 0 18px 50px rgba(23, 33, 38, 0.09);
-      }
-
-      * {
-        box-sizing: border-box;
-      }
-
-      body {
-        margin: 0;
-        min-width: 320px;
-        background: var(--bg);
-        color: var(--ink);
-        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", sans-serif;
-      }
-
-      button,
-      input,
-      textarea {
-        font: inherit;
-      }
-
-      .app-shell {
-        width: min(1540px, calc(100% - 32px));
-        margin: 0 auto;
-        padding: 22px 0 34px;
-      }
-
-      .topbar,
-      .workspace,
-      .process-area,
-      .control-console,
-      .report-panel,
-      .learning-card,
-      .inquiry-record,
-      .flow-board {
-        border: 1px solid var(--line);
-        background: var(--surface);
-        box-shadow: var(--shadow);
-      }
-
-      .topbar {
-        position: sticky;
-        top: 0;
-        z-index: 30;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 18px;
-        border-radius: 8px;
-        padding: 18px 20px;
-        background: rgba(255, 255, 255, 0.96);
-        backdrop-filter: blur(10px);
-      }
-
-      .eyebrow {
-        margin: 0 0 6px;
-        color: var(--accent-dark);
-        font-size: 0.78rem;
-        font-weight: 800;
-        letter-spacing: 0;
-        text-transform: uppercase;
-      }
-
-      h1,
-      h2,
-      h3,
-      p {
-        margin-top: 0;
-      }
-
-      h1 {
-        margin-bottom: 0;
-        font-size: clamp(1.28rem, 2.3vw, 2rem);
-        line-height: 1.22;
-      }
-
-      h2 {
-        margin-bottom: 0;
-        font-size: 1.05rem;
-      }
-
-      h3 {
-        margin-bottom: 8px;
-        font-size: 1.03rem;
-      }
-
-      .topbar-desc {
-        margin: 8px 0 0;
-        color: var(--muted);
-        font-size: 0.92rem;
-        line-height: 1.55;
-      }
-
-      .system-panel {
-        display: flex;
-        align-items: center;
-        justify-content: flex-end;
-        gap: 8px;
-        flex-wrap: wrap;
-      }
-
-      .timebox {
-        min-width: 102px;
-        padding: 9px 12px;
-        border: 1px solid var(--line);
-        border-radius: 8px;
-        background: var(--surface-strong);
-      }
-
-      .timebox span {
-        display: block;
-        color: var(--muted);
-        font-size: 0.76rem;
-      }
-
-      .timebox strong {
-        display: block;
-        margin-top: 2px;
-        font-size: 1.03rem;
-      }
-
-      .btn,
-      .text-btn {
-        border: 0;
-        cursor: pointer;
-      }
-
-      .btn {
-        min-height: 40px;
-        padding: 0 14px;
-        border: 1px solid var(--line);
-        border-radius: 8px;
-        background: var(--surface);
-        color: var(--ink);
-        font-weight: 800;
-      }
-
-      .btn.primary {
-        border-color: var(--accent);
-        background: var(--accent);
-        color: #ffffff;
-      }
-
-      .btn.secondary {
-        border-color: #225f9d;
-        background: #225f9d;
-        color: #ffffff;
-      }
-
-      .btn.selected {
-        border-color: var(--ink);
-        box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.68), 0 0 0 2px rgba(13, 143, 138, 0.16);
-      }
-
-      .btn.ghost {
-        background: #f7fafb;
-      }
-
-      .btn.danger {
-        border-color: var(--danger);
-        background: var(--danger);
-        color: #ffffff;
-      }
-
-      .btn:disabled {
-        cursor: not-allowed;
-        opacity: 0.55;
-      }
-
-      .app-tabs {
-        display: inline-flex;
-        gap: 6px;
-        margin-top: 14px;
-        padding: 5px;
-        border: 1px solid var(--line);
-        border-radius: 8px;
-        background: var(--surface);
-        box-shadow: var(--shadow);
-      }
-
-      .tab-btn {
-        min-width: 118px;
-        min-height: 38px;
-        border: 0;
-        border-radius: 6px;
-        background: transparent;
-        color: var(--muted);
-        cursor: pointer;
-        font-weight: 900;
-      }
-
-      .tab-btn.active {
-        background: var(--accent);
-        color: #ffffff;
-      }
-
-      .tab-panel {
-        display: none;
-      }
-
-      .tab-panel.active {
-        display: block;
-      }
-
-      .workspace {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) 340px;
-        align-items: start;
-        gap: 12px;
-        margin-top: 16px;
-        padding: 16px;
-        border-radius: 8px;
-        background: #f8fbfc;
-      }
-
-      .workspace > *,
-      .setup-panel > *,
-      .setup-controls > *,
-      .process-area > *,
-      .control-console > * {
-        min-width: 0;
-      }
-
-      .setup-panel {
-        grid-column: 1 / -1;
-        display: grid;
-        grid-template-columns: minmax(220px, 1fr) minmax(320px, 1.4fr);
-        gap: 14px;
-        align-items: center;
-        padding: 14px;
-        border: 1px solid var(--line);
-        border-radius: 8px;
-        background: #f9fbfc;
-      }
-
-      .setup-panel p {
-        margin-bottom: 0;
-        color: var(--muted);
-        font-size: 0.86rem;
-        line-height: 1.5;
-      }
-
-      .setup-controls {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 10px;
-      }
-
-      .setup-controls label,
-      .slider-group label {
-        display: grid;
-        gap: 6px;
-        color: var(--muted);
-        font-size: 0.78rem;
-        font-weight: 800;
-      }
-
-      .setup-controls span {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        padding: 8px 10px;
-        border: 1px solid var(--line);
-        border-radius: 8px;
-        background: #ffffff;
-      }
-
-      input[type="number"],
-      input[type="text"],
-      textarea {
-        width: 100%;
-        min-width: 0;
-        border: 0;
-        background: transparent;
-        color: var(--ink);
-        outline: none;
-      }
-
-      input[type="number"],
-      input[type="text"] {
-        text-align: right;
-        font-weight: 800;
-      }
-
-      .process-area,
-      .control-console,
-      .report-panel {
-        border-radius: 8px;
-        padding: 12px;
-      }
-
-      .process-area {
-        align-self: start;
-        height: max-content;
-      }
-
-      .section-head {
-        display: flex;
-        align-items: flex-start;
-        justify-content: space-between;
-        gap: 10px;
-        margin-bottom: 12px;
-      }
-
-      .status-strip {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        flex-wrap: wrap;
-        justify-content: flex-end;
-      }
-
-      .status-pill {
-        display: inline-flex;
-        align-items: center;
-        min-height: 28px;
-        padding: 0 9px;
-        border-radius: 999px;
-        background: #eef3f5;
-        color: var(--neutral);
-        font-size: 0.76rem;
-        font-weight: 900;
-      }
-
-      .status-pill.stable {
-        background: #e7f6ee;
-        color: var(--stable);
-      }
-
-      .status-pill.warn {
-        background: #fff3df;
-        color: var(--warn);
-      }
-
-      .status-pill.danger {
-        background: #fde9e7;
-        color: var(--danger);
-      }
-
-      .metrics-grid {
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 10px;
-        margin-bottom: 12px;
-      }
-
-      .metric {
-        min-height: 86px;
-        padding: 12px;
-        border: 1px solid var(--line);
-        border-radius: 8px;
-        background: var(--surface);
-      }
-
-      .metric span {
-        display: block;
-        color: var(--muted);
-        font-size: 0.76rem;
-        font-weight: 800;
-      }
-
-      .metric strong {
-        display: block;
-        margin-top: 10px;
-        font-size: 1.25rem;
-        line-height: 1.2;
-      }
-
-      .experiment-runner {
-        display: grid;
-        gap: 10px;
-        margin-bottom: 12px;
-        padding: 12px;
-        border: 1px solid var(--line);
-        border-radius: 8px;
-        background: #ffffff;
-      }
-
-      .experiment-runner h3 {
-        margin: 0;
-      }
-
-      .scenario-panel {
-        display: grid;
-        gap: 9px;
-        padding: 12px;
-        border: 1px solid #cfe2e4;
-        border-radius: 8px;
-        background: #f4fbfb;
-      }
-
-      .scenario-panel h4 {
-        margin: 0;
-        font-size: 0.95rem;
-      }
-
-      .scenario-grid {
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 8px;
-      }
-
-      .scenario-item {
-        padding: 10px;
-        border: 1px solid var(--line);
-        border-radius: 8px;
-        background: #ffffff;
-        color: var(--muted);
-        font-size: 0.82rem;
-        line-height: 1.5;
-      }
-
-      .scenario-item strong {
-        display: block;
-        margin-bottom: 5px;
-        color: var(--ink);
-        font-size: 0.78rem;
-      }
-
-      .run-status {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-        color: var(--muted);
-        font-size: 0.86rem;
-        line-height: 1.45;
-      }
-
-      .run-track {
-        height: 10px;
-        overflow: hidden;
-        border-radius: 999px;
-        background: #e5eef0;
-      }
-
-      .run-track span {
-        display: block;
-        width: 0;
-        height: 100%;
-        border-radius: inherit;
-        background: linear-gradient(90deg, var(--accent), #225f9d);
-        transition: width 4.2s ease;
-      }
-
-      .change-grid {
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 10px;
-      }
-
-      .change-card {
-        min-height: 78px;
-        padding: 10px;
-        border: 1px solid var(--line);
-        border-radius: 8px;
-        background: #f9fbfc;
-      }
-
-      .change-card span {
-        display: block;
-        color: var(--muted);
-        font-size: 0.74rem;
-        font-weight: 800;
-      }
-
-      .change-card strong {
-        display: block;
-        margin-top: 8px;
-        font-size: 0.96rem;
-        line-height: 1.25;
-      }
-
-      .experiment-explain {
-        display: grid;
-        gap: 8px;
-        padding: 12px;
-        border: 1px solid #d8e6e8;
-        border-radius: 8px;
-        background: #f6fafb;
-      }
-
-      .experiment-explain h4 {
-        margin: 0;
-        font-size: 0.95rem;
-      }
-
-      .explain-grid {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 8px;
-      }
-
-      .explain-item {
-        padding: 10px;
-        border: 1px solid var(--line);
-        border-radius: 8px;
-        background: #ffffff;
-        color: var(--muted);
-        font-size: 0.84rem;
-        line-height: 1.55;
-      }
-
-      .explain-item strong {
-        display: block;
-        margin-bottom: 4px;
-        color: var(--ink);
-      }
-
-      .final-product {
-        display: grid;
-        gap: 8px;
-        padding: 12px;
-        border: 1px solid #d8e6e8;
-        border-radius: 8px;
-        background: #fbfdfd;
-      }
-
-      .final-product h4 {
-        margin: 0;
-        font-size: 0.95rem;
-      }
-
-      .product-grid {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 8px;
-      }
-
-      .product-item {
-        padding: 10px;
-        border: 1px solid var(--line);
-        border-radius: 8px;
-        background: #ffffff;
-        color: var(--muted);
-        font-size: 0.84rem;
-        line-height: 1.55;
-      }
-
-      .product-item strong {
-        display: block;
-        margin-bottom: 4px;
-        color: var(--ink);
-      }
-
-      .canvas-frame {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) 260px;
-        gap: 12px;
-        margin-bottom: 12px;
-      }
-
-      canvas {
-        display: block;
-        width: 100%;
-        height: 330px;
-        border: 1px solid var(--line);
-        border-radius: 8px;
-        background: linear-gradient(180deg, #f9fcfb 0%, #edf5f1 100%);
-      }
-
-      .model-panel {
-        min-height: 330px;
-        padding: 12px;
-        border: 1px solid var(--line);
-        border-radius: 8px;
-        background: #f8fbfc;
-      }
-
-      .model-panel ul {
-        margin: 10px 0 0;
-        padding-left: 18px;
-        color: var(--muted);
-        font-size: 0.86rem;
-        line-height: 1.55;
-      }
-
-      .model-panel li + li {
-        margin-top: 8px;
-      }
-
-      .pipeline {
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 10px;
-        margin-bottom: 12px;
-      }
-
-      .unit-card {
-        position: relative;
-        overflow: hidden;
-        min-height: 190px;
-        padding: 13px;
-        border: 1px solid var(--line);
-        border-radius: 8px;
-        background: #ffffff;
-      }
-
-      .unit-card::before {
-        content: "";
-        position: absolute;
-        inset: 0 auto 0 0;
-        width: 5px;
-        background: var(--stable);
-      }
-
-      .unit-card.warn::before {
-        background: var(--warn);
-      }
-
-      .unit-card.danger::before {
-        background: var(--danger);
-      }
-
-      .unit-top {
-        display: flex;
-        justify-content: space-between;
-        gap: 8px;
-        margin-bottom: 8px;
-      }
-
-      .unit-no {
-        color: var(--muted);
-        font-size: 0.76rem;
-        font-weight: 900;
-      }
-
-      .unit-badge {
-        padding: 3px 7px;
-        border-radius: 999px;
-        background: #e7f6ee;
-        color: var(--stable);
-        font-size: 0.72rem;
-        font-weight: 900;
-      }
-
-      .unit-card.warn .unit-badge {
-        background: #fff3df;
-        color: var(--warn);
-      }
-
-      .unit-card.danger .unit-badge {
-        background: #fde9e7;
-        color: var(--danger);
-      }
-
-      .unit-card p {
-        color: var(--muted);
-        font-size: 0.82rem;
-        line-height: 1.45;
-      }
-
-      .unit-data {
-        display: grid;
-        gap: 6px;
-        margin: 0;
-      }
-
-      .unit-data div {
-        display: flex;
-        justify-content: space-between;
-        gap: 8px;
-        padding-top: 6px;
-        border-top: 1px solid #edf2f4;
-      }
-
-      .unit-data dt {
-        color: var(--muted);
-        font-size: 0.75rem;
-        font-weight: 800;
-      }
-
-      .unit-data dd {
-        margin: 0;
-        font-size: 0.82rem;
-        font-weight: 900;
-      }
-
-      .gauge {
-        height: 8px;
-        margin-top: 11px;
-        overflow: hidden;
-        border-radius: 999px;
-        background: #e6edf0;
-      }
-
-      .gauge span {
-        display: block;
-        width: 0;
-        height: 100%;
-        border-radius: inherit;
-        background: linear-gradient(90deg, var(--accent), #225f9d);
-        transition: width 0.2s ease;
-      }
-
-      .table-wrap {
-        overflow-x: auto;
-        border: 1px solid var(--line);
-        border-radius: 8px;
-        background: #ffffff;
-      }
-
-      table {
-        width: 100%;
-        min-width: 840px;
-        border-collapse: collapse;
-      }
-
-      th,
-      td {
-        padding: 10px 11px;
-        border-bottom: 1px solid var(--line);
-        text-align: right;
-        white-space: nowrap;
-        font-size: 0.82rem;
-      }
-
-      th:first-child,
-      td:first-child {
-        text-align: left;
-      }
-
-      th {
-        background: #f4f8f9;
-        color: var(--muted);
-        font-size: 0.75rem;
-        font-weight: 900;
-      }
-
-      tbody tr:last-child td {
-        border-bottom: 0;
-      }
-
-      .empty {
-        color: var(--muted);
-        text-align: center;
-      }
-
-      .control-console {
-        position: sticky;
-        top: 12px;
-      }
-
-      .quick-guide {
-        display: grid;
-        gap: 8px;
-        grid-column: 1 / -1;
-        margin-bottom: 12px;
-        padding: 12px;
-        border: 1px solid #cfe2e4;
-        border-radius: 8px;
-        background: #f4fbfb;
-      }
-
-      .quick-guide h3 {
-        margin: 0;
-        font-size: 0.96rem;
-      }
-
-      .quick-guide ol {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 10px;
-        margin: 0;
-        padding-left: 0;
-        list-style: none;
-        color: var(--muted);
-        font-size: 0.84rem;
-        line-height: 1.48;
-      }
-
-      .quick-guide li {
-        min-height: 64px;
-        padding: 10px 12px;
-        border: 1px solid #d8e6e8;
-        border-radius: 8px;
-        background: #ffffff;
-      }
-
-      .quick-guide li::before {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 22px;
-        height: 22px;
-        margin-right: 6px;
-        border-radius: 999px;
-        background: var(--accent);
-        color: #ffffff;
-        font-size: 0.75rem;
-        font-weight: 900;
-        vertical-align: text-bottom;
-      }
-
-      .quick-guide li:nth-child(1)::before { content: "1"; }
-      .quick-guide li:nth-child(2)::before { content: "2"; }
-      .quick-guide li:nth-child(3)::before { content: "3"; }
-      .quick-guide li:nth-child(4)::before { content: "4"; }
-
-      .quick-guide strong {
-        color: var(--accent-dark);
-      }
-
-      .slider-group {
-        padding: 13px 0;
-        border-top: 1px solid var(--line);
-      }
-
-      .slider-group:first-of-type {
-        border-top: 0;
-      }
-
-      .slider-group label {
-        display: flex;
-        justify-content: space-between;
-        gap: 10px;
-      }
-
-      .slider-group label strong {
-        color: var(--ink);
-      }
-
-      .range-row {
-        display: grid;
-        grid-template-columns: 1fr 84px;
-        gap: 9px;
-        align-items: center;
-      }
-
-      input[type="range"] {
-        width: 100%;
-        accent-color: var(--accent);
-      }
-
-      .range-row input[type="number"] {
-        padding: 8px;
-        border: 1px solid var(--line);
-        border-radius: 8px;
-        background: #ffffff;
-      }
-
-      .slider-group p {
-        margin: 7px 0 0;
-        color: var(--muted);
-        font-size: 0.78rem;
-        line-height: 1.45;
-      }
-
-      .operation-record {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 10px;
-        margin-top: 12px;
-      }
-
-      .record-card {
-        min-height: 82px;
-        padding: 12px;
-        border: 1px solid var(--line);
-        border-radius: 8px;
-        background: #f9fbfc;
-      }
-
-      .record-card span {
-        display: block;
-        color: var(--muted);
-        font-size: 0.76rem;
-        font-weight: 800;
-      }
-
-      .record-card strong {
-        display: block;
-        margin-top: 9px;
-        font-size: 1rem;
-        line-height: 1.28;
-      }
-
-      .report-panel {
-        margin-top: 12px;
-      }
-
-      .report-body {
-        min-height: 110px;
-        padding: 13px;
-        border: 1px solid var(--line);
-        border-radius: 8px;
-        background: #f9fbfc;
-        line-height: 1.6;
-      }
-
-      .report-body p {
-        margin-bottom: 8px;
-      }
-
-      .report-body p:last-child {
-        margin-bottom: 0;
-      }
-
-      .notice {
-        color: var(--warn);
-        font-weight: 900;
-      }
-
-      .learning-grid,
-      .inquiry-grid,
-      .flow-grid {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 12px;
-        margin-top: 16px;
-      }
-
-      .learning-card,
-      .inquiry-record,
-      .flow-board {
-        border-radius: 8px;
-        padding: 16px;
-      }
-
-      .learning-card.full,
-      .inquiry-record.full,
-      .flow-board.full {
-        grid-column: 1 / -1;
-      }
-
-      .learning-card p,
-      .inquiry-record p,
-      .flow-board p,
-      .flow-board li {
-        color: var(--muted);
-        font-size: 0.9rem;
-        line-height: 1.6;
-      }
-
-      .question-list {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 8px 14px;
-        margin: 10px 0 0;
-        padding-left: 22px;
-        color: var(--muted);
-        font-size: 0.9rem;
-        line-height: 1.55;
-      }
-
-      .question-list li {
-        padding-right: 8px;
-      }
-
-      .formula {
-        padding: 10px 12px;
-        border: 1px solid var(--line);
-        border-radius: 8px;
-        background: #f8fbfc;
-        color: var(--ink);
-        font-family: Consolas, "Courier New", monospace;
-        font-size: 0.88rem;
-      }
-
-      .inquiry-flow {
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 10px;
-      }
-
-      .inquiry-flow article,
-      .flow-step {
-        padding: 13px;
-        border: 1px solid var(--line);
-        border-radius: 8px;
-        background: #f9fbfc;
-      }
-
-      .inquiry-flow strong,
-      .flow-step strong {
-        display: block;
-        margin-bottom: 6px;
-        color: var(--accent-dark);
-      }
-
-      .record-area {
-        width: 100%;
-        min-height: 120px;
-        margin-top: 10px;
-        padding: 12px;
-        border: 1px solid var(--line);
-        border-radius: 8px;
-        background: #f9fbfc;
-        color: var(--ink);
-        line-height: 1.65;
-        resize: vertical;
-      }
-
-      .flow-line {
-        display: grid;
-        grid-template-columns: repeat(5, minmax(0, 1fr));
-        gap: 10px;
-      }
-
-      .flow-arrow {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 28px;
-        height: 28px;
-        margin: 8px 0;
-        border-radius: 999px;
-        background: var(--accent);
-        color: #ffffff;
-        font-weight: 900;
-      }
-
-      @media (max-width: 1180px) {
-        .workspace,
-        .setup-panel,
-        .canvas-frame,
-        .learning-grid,
-        .inquiry-grid,
-        .flow-grid {
-          grid-template-columns: 1fr;
-        }
-
-        .control-console {
-          position: static;
-        }
-
-        .metrics-grid,
-        .pipeline,
-        .flow-line,
-        .inquiry-flow {
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
-      }
-
-      @media (max-width: 720px) {
-        .app-shell {
-          width: min(100% - 20px, 1540px);
-          padding-top: 10px;
-        }
-
-        .topbar,
-        .section-head {
-          display: grid;
-          grid-template-columns: 1fr;
-        }
-
-        .system-panel,
-        .status-strip {
-          justify-content: flex-start;
-        }
-
-        .app-tabs {
-          display: grid;
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-          width: 100%;
-        }
-
-        .tab-btn {
-          min-width: 0;
-        }
-
-        .setup-controls,
-        .metrics-grid,
-        .scenario-grid,
-        .change-grid,
-        .explain-grid,
-        .product-grid,
-        .pipeline,
-        .flow-line,
-        .inquiry-flow,
-        .question-list,
-        .operation-record,
-        .quick-guide ol {
-          grid-template-columns: 1fr;
-        }
-
-        canvas {
-          height: 270px;
-        }
-      }
-    </style>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MXene 화장품 분산 시뮬레이터</title>
+    <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
     <div class="app-shell">
-      <header class="topbar">
-        <div>
-          <p class="eyebrow">Cosmetic Materials Process Lab</p>
-          <h1>MXene 기반 화장품 제형 분산 안정성-항산화 촉매 활성 시뮬레이터</h1>
-          <p class="topbar-desc">고분산 MXene의 콜로이드 안정성, 활성화 에너지 감소, 항산화 촉매 활성, 공정 수득률을 하나의 교육용 정규화 모델로 비교합니다.</p>
+      <aside class="studio-rail" aria-label="주 탐색 및 실험 제어">
+        <div class="rail-brand">
+          <h1>MXene 화장품 분산 시뮬레이터</h1>
+          <span class="rail-version">v2.0</span>
         </div>
-        <div class="system-panel" aria-label="실험 제어">
-          <div class="timebox">
-            <span>반응 시간</span>
-            <strong>120 s</strong>
+
+        <nav class="app-tabs" aria-label="앱 화면 선택">
+          <button class="tab-btn active" type="button" data-tab="simulator"><span class="tab-no">01</span><span>시뮬레이터</span></button>
+          <button class="tab-btn" type="button" data-tab="flow"><span class="tab-no">02</span><span>공정·메커니즘</span></button>
+          <button class="tab-btn" type="button" data-tab="qc"><span class="tab-no">03</span><span>QC 분석실</span></button>
+          <button class="tab-btn" type="button" data-tab="learning"><span class="tab-no">04</span><span>학습</span></button>
+          <button class="tab-btn" type="button" data-tab="inquiry"><span class="tab-no">05</span><span>탐구</span></button>
+        </nav>
+
+        <section class="rail-card" aria-label="A/B 실험 제어">
+          <h2 class="rail-card-title">비교 실험 제어</h2>
+          <div class="rail-btn-grid">
+            <button class="btn selected" id="runDispersed" type="button">분산 실험</button>
+            <button class="btn" id="runAggregated" type="button">응집 실험</button>
+            <button class="btn primary" id="startExperiment" type="button">실험 시작</button>
+            <button class="btn" id="compareResults" type="button">결과 비교</button>
+            <button class="btn ghost" id="resetExperiment" type="button">초기화</button>
+            <button class="btn ghost" id="downloadCsvBtn" type="button">로그 CSV</button>
           </div>
-          <button class="btn primary" id="startExperiment" type="button">실험 시작</button>
-          <button class="btn selected" id="runDispersed" type="button">분산 조건</button>
-          <button class="btn secondary" id="runAggregated" type="button">응집 조건</button>
-          <button class="btn" id="compareResults" type="button">결과 비교</button>
-          <button class="btn ghost" id="resetExperiment" type="button">초기화</button>
-        </div>
-      </header>
+        </section>
 
-      <nav class="app-tabs" aria-label="앱 화면 선택">
-        <button class="tab-btn active" type="button" data-tab="simulator">시뮬레이터</button>
-        <button class="tab-btn" type="button" data-tab="learning">학습</button>
-        <button class="tab-btn" type="button" data-tab="inquiry">탐구</button>
-        <button class="tab-btn" type="button" data-tab="flow">공정 흐름</button>
-      </nav>
+        <section class="rail-card" aria-label="시나리오 프리셋">
+          <label class="rail-field">
+            <span>수업 시나리오 프리셋</span>
+            <select id="presetSelect">
+              <option value="">사용자 설정</option>
+              <option value="optimal" selected>표준 최적 에멀젼</option>
+              <option value="aggregated">재응집(Restacking) 불량</option>
+              <option value="acidic_iep">강산성 등전점(IEP) 붕괴</option>
+              <option value="thermal_ox">고온·개방 용기 산화 열화</option>
+              <option value="overdose_visc">고농도·과잉 계면활성제 점도 폭주</option>
+            </select>
+          </label>
+          <div class="rail-qc-row">
+            <span>실시간 QC 판정</span>
+            <strong id="railQcBadge" class="status-pill stable">출하 적합</strong>
+          </div>
+        </section>
+      </aside>
 
-      <section class="tab-panel active" id="simulatorTab">
-        <main class="workspace">
-          <section class="setup-panel" aria-labelledby="setupTitle">
-            <div>
-              <p class="eyebrow">Experiment Setup</p>
-              <h2 id="setupTitle">화장품 에멀젼 제형 조건</h2>
-              <p>슬라이더와 숫자 입력창은 같은 값을 공유합니다. 온도는 화장품 제조·보관 기준을 고려해 10-80°C로 제한됩니다.</p>
-            </div>
-            <div class="setup-controls">
-              <label>
-                기준 반응 시간
-                <span><input id="reactionTime" type="number" value="120" readonly> s</span>
-              </label>
-              <label>
-                기본 활성화 에너지
-                <span><input id="baseEnergy" type="number" value="62" readonly> kJ/mol</span>
-              </label>
-              <label>
-                모델 종류
-                <span><input id="modelType" type="text" value="교육용 정규화" readonly></span>
-              </label>
-            </div>
-          </section>
+      <div class="studio-main">
+        <!-- 01 시뮬레이터 -->
+        <section class="tab-panel active" id="simulatorTab">
+          <div class="metrics-grid" aria-label="핵심 물성 및 촉매 지표">
+            <div class="metric"><span>유효 분산도 D<sub>eff</sub></span><strong id="liveEffDispersion">0.0 %</strong></div>
+            <div class="metric"><span>유효 제타 전위 |ζ<sub>eff</sub>|</span><strong id="liveZeta">0.0 mV</strong></div>
+            <div class="metric"><span>유효 표면적 A<sub>eff</sub></span><strong id="liveSurface">0.00 m²/L</strong></div>
+            <div class="metric"><span>활성화 에너지 E<sub>a</sub></span><strong id="liveEa">0.0 kJ/mol</strong></div>
+            <div class="metric"><span>반응 속도 상수 k</span><strong id="liveRate">0.00 s⁻¹</strong></div>
+            <div class="metric"><span>항산화 공정 효율</span><strong id="liveYield">0.0 %</strong></div>
+          </div>
 
-          <section class="quick-guide" aria-labelledby="quickGuideTitle">
-            <h3 id="quickGuideTitle">처음 쓰는 순서</h3>
-            <ol>
-              <li>상단에서 <strong>분산 조건</strong> 또는 <strong>응집 조건</strong>을 선택하고, 바뀌는 변수값을 확인합니다.</li>
-              <li><strong>실험 시작</strong>을 눌러 공정 변화를 실행합니다.</li>
-              <li><strong>실험 실행 변화</strong>와 <strong>최종 제형 판정</strong>을 함께 봅니다.</li>
-              <li>두 실험을 모두 기록한 뒤 <strong>결과 비교</strong>로 보고서 해석을 생성합니다.</li>
-            </ol>
-          </section>
-
-          <section class="process-area" aria-labelledby="processTitle">
-            <div class="section-head">
-              <div>
-                <p class="eyebrow">PFD Monitor</p>
-                <h2 id="processTitle">분산 안정성-항산화 활성 공정 모니터</h2>
-              </div>
-              <div class="status-strip">
-                <span id="dispersionState" class="status-pill stable">고분산 조건</span>
-                <span id="eventState" class="status-pill">실험 대기</span>
-              </div>
-            </div>
-
-            <div class="metrics-grid" aria-label="현재 조건 미리보기">
-              <div class="metric"><span>현재 조건 유효 표면적</span><strong id="liveSurface">0.00 m²/L</strong></div>
-              <div class="metric"><span>현재 조건 활성화 에너지</span><strong id="liveEa">0.0 kJ/mol</strong></div>
-              <div class="metric"><span>현재 조건 반응 속도 k</span><strong id="liveRate">0.00e+0 s⁻¹</strong></div>
-              <div class="metric"><span>현재 조건 공정 효율</span><strong id="liveYield">0.0 %</strong></div>
-            </div>
-
-            <section class="experiment-runner" aria-labelledby="runnerTitle">
-              <div class="section-head compact">
-                <div>
-                  <p class="eyebrow">Experiment Run</p>
-                  <h3 id="runnerTitle">실험 실행 변화</h3>
-                </div>
-              </div>
-              <div class="scenario-panel" aria-live="polite">
-                <h4>선택된 실험 조건</h4>
-                <div class="scenario-grid">
-                  <div class="scenario-item"><strong>실험 종류</strong><span id="scenarioName">분산 조건</span></div>
-                  <div class="scenario-item"><strong>바뀌는 변수</strong><span id="scenarioVariable">분산도 D만 바뀜</span></div>
-                  <div class="scenario-item"><strong>실험 전 → 후</strong><span id="scenarioChange">D=30% → D=90%</span></div>
-                  <div class="scenario-item"><strong>고정되는 값</strong><span id="scenarioFixed">농도, 입자 크기, ΔE_a, 온도는 오른쪽 입력값 유지</span></div>
-                </div>
-              </div>
-              <div class="run-status">
-                <span id="runNarrative">분산 조건이 선택되었습니다. 실험 시작을 누르면 응집 상태에서 고분산 제형으로 개선되는 변화를 실행합니다.</span>
-                <strong id="runPercent">대기</strong>
-              </div>
-              <div class="run-track" aria-label="실험 진행률"><span id="runProgress"></span></div>
-              <div class="change-grid" aria-label="실험 전후 변화량">
-                <div class="change-card"><span>분산도 변화</span><strong id="changeDispersion">-</strong></div>
-                <div class="change-card"><span>표면적 변화</span><strong id="changeSurface">-</strong></div>
-                <div class="change-card"><span>반응 속도 k 변화</span><strong id="changeRate">-</strong></div>
-                <div class="change-card"><span>공정 효율 변화</span><strong id="changeYield">-</strong></div>
-              </div>
-              <div class="experiment-explain" aria-live="polite">
-                <h4>이 결과를 이렇게 읽으세요</h4>
-                <div class="explain-grid" id="runExplanation">
-                  <div class="explain-item"><strong>관찰</strong>실험 시작을 누르면 전후 변화량이 여기에 표시됩니다.</div>
-                  <div class="explain-item"><strong>원인</strong>분산도 변화가 MXene의 노출 표면적과 촉매 활성에 어떤 영향을 주는지 해석합니다.</div>
-                  <div class="explain-item"><strong>화학Ⅱ 연결</strong>촉매, 활성화 에너지, 반응 속도, 평형 이동 개념으로 결과를 설명합니다.</div>
-                  <div class="explain-item"><strong>제형 의미</strong>화장품 에멀젼의 안정성, 점도, 피부 흡수 유효 표면적과 연결합니다.</div>
-                </div>
-              </div>
-              <div class="final-product" aria-live="polite">
-                <h4>최종 제형 판정</h4>
-                <div class="product-grid">
-                  <div class="product-item"><strong>최종 결과물</strong><span id="finalFormulation">실험 시작 후 판정됩니다.</span></div>
-                  <div class="product-item"><strong>공정효율 의미</strong><span id="finalEfficiencyMeaning">전후 공정 효율 변화가 표시됩니다.</span></div>
-                  <div class="product-item"><strong>탐구 결론</strong><span id="finalProductMeaning">제형 안정성과 항산화 활성의 의미가 표시됩니다.</span></div>
-                </div>
-              </div>
-            </section>
-
-            <div class="canvas-frame">
-              <canvas id="particleCanvas" width="900" height="380" aria-label="MXene 입자 분산 및 응집 상태 시각화"></canvas>
-              <aside class="model-panel" aria-label="모델 계산 핵심">
-                <h3>모델 계산 핵심</h3>
-                <ul>
-                  <li><strong>A_eff:</strong> 농도 증가, 입자 크기 감소, 분산도 증가에 따라 표면적이 증가합니다.</li>
-                  <li><strong>Arrhenius:</strong> k = A exp(-E_a / RT)를 차용해 MXene의 활성화 에너지 저감 효과를 계산합니다.</li>
-                  <li><strong>평형 보정:</strong> 발열성 항산화 반응으로 가정해 고온에서 평형 수득률 저하 가능성을 반영합니다.</li>
-                  <li><strong>제형 안정성:</strong> 응집도가 커지면 점도 증가와 피부 흡수 유효 표면적 감소를 함께 표시합니다.</li>
-                </ul>
-              </aside>
-            </div>
-
-            <div class="pipeline" aria-label="계산 단계">
-              <article class="unit-card" id="unit-dispersion">
-                <div class="unit-top"><span class="unit-no">01</span><span class="unit-badge">Stable</span></div>
-                <h3>콜로이드 분산</h3>
-                <p>에멀젼 내 MXene 박편이 분산 또는 응집되며 촉매 노출 면적이 바뀝니다.</p>
-                <dl class="unit-data">
-                  <div><dt>분산도</dt><dd id="unitDispersion">90 %</dd></div>
-                  <div><dt>응집 지수</dt><dd id="unitAggIndex">0.10</dd></div>
-                </dl>
-                <div class="gauge"><span id="dispersionGauge"></span></div>
-              </article>
-              <article class="unit-card" id="unit-surface">
-                <div class="unit-top"><span class="unit-no">02</span><span class="unit-badge">Surface</span></div>
-                <h3>피부 흡수 유효 표면적</h3>
-                <p>입자 크기와 분산 상태가 항산화 활성 표면적을 결정합니다.</p>
-                <dl class="unit-data">
-                  <div><dt>A_eff</dt><dd id="unitSurface">0.00 m²/L</dd></div>
-                  <div><dt>표면 손실</dt><dd id="unitLoss">0.0 %</dd></div>
-                </dl>
-                <div class="gauge"><span id="surfaceGauge"></span></div>
-              </article>
-              <article class="unit-card" id="unit-catalyst">
-                <div class="unit-top"><span class="unit-no">03</span><span class="unit-badge">Catalysis</span></div>
-                <h3>항산화 촉매 활성</h3>
-                <p>분산 MXene이 반응 경로의 활성화 에너지 장벽을 낮추는 것으로 모델링합니다.</p>
-                <dl class="unit-data">
-                  <div><dt>k</dt><dd id="unitRate">0.00e+0 s⁻¹</dd></div>
-                  <div><dt>ΔE_a 적용</dt><dd id="unitEnergyDrop">0.0 kJ/mol</dd></div>
-                </dl>
-                <div class="gauge"><span id="rateGauge"></span></div>
-              </article>
-              <article class="unit-card" id="unit-yield">
-                <div class="unit-top"><span class="unit-no">04</span><span class="unit-badge">Yield</span></div>
-                <h3>공정 생산성</h3>
-                <p>120초 반응 시간의 전환율과 온도 평형 보정으로 최종 수득률을 추정합니다.</p>
-                <dl class="unit-data">
-                  <div><dt>평형 보정</dt><dd id="unitEq">0.0 %</dd></div>
-                  <div><dt>효율</dt><dd id="unitYield">0.0 %</dd></div>
-                </dl>
-                <div class="gauge"><span id="yieldGauge"></span></div>
-              </article>
-            </div>
-
-            <div class="table-wrap">
-              <table aria-label="누적 실험 결과">
-                <thead>
-                  <tr>
-                    <th>상태</th>
-                    <th>분산도</th>
-                    <th>유효 표면적</th>
-                    <th>E_a</th>
-                    <th>반응 속도 상수 k</th>
-                    <th>평형 보정</th>
-                    <th>공정 효율</th>
-                  </tr>
-                </thead>
-                <tbody id="resultBody">
-                  <tr><td class="empty" colspan="7">분산 실험과 응집 실험을 순서대로 기록하십시오.</td></tr>
-                </tbody>
-              </table>
-            </div>
-
-            <div class="operation-record" aria-label="최근 비교 요약">
-              <div class="record-card"><span>표면적 감소율</span><strong id="surfaceDropCard">-</strong></div>
-              <div class="record-card"><span>k 감소율</span><strong id="rateDropCard">-</strong></div>
-              <div class="record-card"><span>최적 분산점</span><strong id="optimumCard">-</strong></div>
-            </div>
-
-            <section class="report-panel" aria-labelledby="reportTitle">
+          <main class="workspace">
+            <section class="process-area" aria-labelledby="processTitle">
               <div class="section-head">
-                <div>
-                  <p class="eyebrow">Chemistry II Briefing</p>
-                  <h2 id="reportTitle">화학Ⅱ 개념 연계 분석 리포트</h2>
+                <h2 id="processTitle">Ti₃C₂Tₓ 콜로이드 분산·항산화 촉매 실시간 모니터</h2>
+                <div class="status-strip">
+                  <span id="dispersionState" class="status-pill stable">고분산 안정</span>
+                  <span id="oxidationState" class="status-pill stable">산화 억제</span>
+                  <span id="eventState" class="status-pill">실험 대기</span>
                 </div>
               </div>
-              <div class="report-body" id="reportBody">
-                <p>현재 조건에서는 화장품 에멀젼 내 MXene의 유효 표면적, 활성화 에너지 감소, 항산화 촉매 반응 속도 상수를 실시간 계산합니다.</p>
-                <p class="notice">분산 실험과 응집 실험 데이터가 모두 쌓여야 비교 분석이 가능합니다.</p>
+
+              <div class="visual-grid">
+                <div class="canvas-box">
+                  <div class="visual-head">
+                    <h3 class="visual-title">콜로이드 박편 분산·적층·산화 모식도</h3>
+                    <div class="visual-legend">
+                      <span><i class="legend-dot" style="background:#0d7490;"></i>정상 MXene</span>
+                      <span><i class="legend-dot" style="background:#94a3b8;"></i>산화(TiO₂)</span>
+                      <span><i class="legend-dot" style="background:#d97706;"></i>ROS 라디칼</span>
+                    </div>
+                  </div>
+                  <canvas id="particleCanvas" width="760" height="330" aria-label="Ti3C2Tx MXene 입자 분산, 응집, 산화 상태 시각화"></canvas>
+                </div>
+
+                <div class="charts-stack">
+                  <div class="chart-box">
+                    <div class="visual-head">
+                      <h3 class="visual-title">반응경로 에너지 다이어그램</h3>
+                    </div>
+                    <svg id="eaChartSvg" class="chart-svg" viewBox="0 0 420 142" role="img" aria-label="무촉매 대비 MXene 촉매의 활성화 에너지 저감 그래프"></svg>
+                  </div>
+
+                  <div class="chart-box">
+                    <div class="visual-head">
+                      <h3 class="visual-title" id="kineticChartTitle">시간-전환율 곡선 (0~120 s)</h3>
+                      <div class="chart-mode-bar" id="kineticModeBar">
+                        <button class="btn small active" type="button" data-chart-mode="conversion">전환율 곡선</button>
+                        <button class="btn small" type="button" data-chart-mode="tradeoff">온도 트레이드오프</button>
+                      </div>
+                    </div>
+                    <svg id="kineticChartSvg" class="chart-svg" viewBox="0 0 420 146" role="img" aria-label="반응 시간 전환율 및 온도 트레이드오프 곡선"></svg>
+                  </div>
+                </div>
+              </div>
+
+              <section class="experiment-runner" aria-labelledby="runnerTitle">
+                <div class="section-head" style="margin-bottom:0;">
+                  <h3 id="runnerTitle" style="margin:0;">A/B 분산-응집 비교 실험</h3>
+                  <span id="runPercent" class="status-pill">대기</span>
+                </div>
+                <div class="scenario-strip" id="scenarioSummaryStrip">
+                  <div>
+                    <strong id="scenarioName">분산 실험</strong> · <span id="scenarioChange">초기 D₀=30% → D₀=90%</span>
+                  </div>
+                  <span class="scenario-fixed-text" id="scenarioFixed">현재 pH·온도·보관 조건 유지</span>
+                </div>
+                <div class="run-status">
+                  <span id="runNarrative">분산 실험이 선택되었습니다. 실험 시작을 누르면 D₀=30%에서 D₀=90%로 변화를 보간 실행합니다.</span>
+                </div>
+                <div class="run-track" aria-label="실험 진행률"><span id="runProgress"></span></div>
+
+                <div class="change-grid" aria-label="실험 전후 변화량">
+                  <div class="change-card"><span>유효 분산도 변화</span><strong id="changeDispersion">-</strong></div>
+                  <div class="change-card"><span>유효 표면적 변화</span><strong id="changeSurface">-</strong></div>
+                  <div class="change-card"><span>반응 속도 k 변화</span><strong id="changeRate">-</strong></div>
+                  <div class="change-card"><span>공정 효율 변화</span><strong id="changeYield">-</strong></div>
+                </div>
+
+                <div class="explain-grid" id="runExplanation">
+                  <div class="explain-item"><strong>관찰</strong>실험 시작을 누르면 분산도 보간 후 전후 변화량이 표시됩니다.</div>
+                  <div class="explain-item"><strong>원인</strong>박편 재응집(restacking) 여부가 노출 표면적과 활성점을 어떻게 바꾸는지 해석합니다.</div>
+                  <div class="explain-item"><strong>화학 원리</strong>촉매, 활성화 에너지 E<sub>a</sub>, 아레니우스 식, 발열 평형 이동을 연결해 설명합니다.</div>
+                  <div class="explain-item"><strong>제형 의미</strong>화장품 에멀젼의 점도·침강·피부 친화 pH·항산화 지속성과 연결합니다.</div>
+                </div>
+
+                <div class="product-grid">
+                  <div class="product-item"><strong>최종 제형 판정</strong><span id="finalFormulation">실험 시작 후 판정됩니다.</span></div>
+                  <div class="product-item"><strong>공정 효율 의미</strong><span id="finalEfficiencyMeaning">전후 효율 변화 해석이 표시됩니다.</span></div>
+                  <div class="product-item"><strong>제형 품질 결론</strong><span id="finalProductMeaning">안정성 및 산화 열화 요약이 표시됩니다.</span></div>
+                </div>
+              </section>
+
+              <div class="table-wrap">
+                <table id="resultTable" class="model-table" aria-label="누적 실험 결과">
+                  <thead>
+                    <tr>
+                      <th>실험 구분</th>
+                      <th>D<sub>eff</sub> (%)</th>
+                      <th>|ζ<sub>eff</sub>| (mV)</th>
+                      <th>A<sub>eff</sub> (m²/L)</th>
+                      <th>E<sub>a</sub> (kJ/mol)</th>
+                      <th>k (s⁻¹)</th>
+                      <th>효율 (%)</th>
+                    </tr>
+                  </thead>
+                  <tbody id="resultBody">
+                    <tr><td class="empty" colspan="7">분산 실험과 응집 실험을 순서대로 실행해 기록하세요.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="operation-record" aria-label="비교 요약 지표">
+                <div class="record-card"><span>표면적 감소율 (분산 vs 응집)</span><strong id="surfaceDropCard">-</strong></div>
+                <div class="record-card"><span>속도 상수 k 감소율</span><strong id="rateDropCard">-</strong></div>
+                <div class="record-card"><span>현재 조건 최적 분산점</span><strong id="optimumCard">-</strong></div>
               </div>
             </section>
+
+            <aside class="control-console" aria-labelledby="controlTitle">
+              <div class="section-head" style="margin-bottom:8px;">
+                <h2 id="controlTitle">제형·공정 변수 제어</h2>
+              </div>
+
+              <div class="console-tabs" id="consoleTabBar" role="tablist" aria-label="조작 변수 분류">
+                <button class="console-tab-btn active" type="button" data-console-pane="pane-dispersion" role="tab" aria-selected="true">분산·입자 제어</button>
+                <button class="console-tab-btn" type="button" data-console-pane="pane-kinetics" role="tab" aria-selected="false">촉매·보관 제어</button>
+              </div>
+
+              <div class="console-pane active" id="pane-dispersion">
+                <div class="slider-group">
+                  <label for="concentrationRange"><span>MXene 농도 C</span><strong id="concentrationValue">1.5 wt%</strong></label>
+                  <div class="range-row">
+                    <input id="concentrationRange" data-key="concentration" type="range" min="0.1" max="5.0" step="0.1" value="1.5" />
+                    <input id="concentrationNumber" data-key="concentration" type="number" min="0.1" max="5.0" step="0.1" value="1.5" />
+                  </div>
+                  <p>농도가 높을수록 촉매 총량은 늘지만, 고농도(>2 wt%)에서는 전기이중층 압축과 점도 폭주가 커집니다.</p>
+                </div>
+
+                <div class="slider-group">
+                  <label for="particleRange"><span>평균 박편 크기 d<sub>p</sub></span><strong id="particleSizeValue">120 nm</strong></label>
+                  <div class="range-row">
+                    <input id="particleRange" data-key="particleSize" type="range" min="40" max="500" step="5" value="120" />
+                    <input id="particleNumber" data-key="particleSize" type="number" min="40" max="500" step="5" value="120" />
+                  </div>
+                  <p>작은 박편일수록 비표면적은 크지만 가장자리 결함이 많아 산화 열화 속도는 빨라집니다.</p>
+                </div>
+
+                <div class="slider-group">
+                  <label for="dispersionRange"><span>초기 분산도 D<sub>0</sub></span><strong id="dispersionValue">88 %</strong></label>
+                  <div class="range-row">
+                    <input id="dispersionRange" data-key="dispersion" type="range" min="0" max="100" step="1" value="88" />
+                    <input id="dispersionNumber" data-key="dispersion" type="number" min="0" max="100" step="1" value="88" />
+                  </div>
+                  <p>초음파·고전단 유화 직후 초기 박리 상태이며, 제타 전위·보관 기간에 따라 실효 분산도 D<sub>eff</sub>가 감소합니다.</p>
+                </div>
+
+                <div class="slider-group">
+                  <label for="phRange"><span>제형 pH</span><strong id="phValue">5.5</strong></label>
+                  <div class="range-row">
+                    <input id="phRange" data-key="ph" type="range" min="3.0" max="9.0" step="0.1" value="5.5" />
+                    <input id="phNumber" data-key="ph" type="number" min="3.0" max="9.0" step="0.1" value="5.5" />
+                  </div>
+                  <p>강산성(pH&lt;4)은 등전점 근접 응집, 알칼리성(pH&gt;7)은 산화 촉진, 약산성(4.5~6.5)이 피부 친화 최적 구간입니다.</p>
+                </div>
+
+                <div class="slider-group">
+                  <label for="surfactantRange"><span>분산제·표면개질</span><strong id="surfactantValue">1.5 wt%</strong></label>
+                  <div class="range-row">
+                    <input id="surfactantRange" data-key="surfactant" type="range" min="0.0" max="5.0" step="0.1" value="1.5" />
+                    <input id="surfactantNumber" data-key="surfactant" type="number" min="0.0" max="5.0" step="0.1" value="1.5" />
+                  </div>
+                  <p>적정 함량은 입체 반발력과 산화 보호막을 주지만, 2.5 wt% 초과 시 활성면 차폐와 점도 상승을 유발합니다.</p>
+                </div>
+              </div>
+
+              <div class="console-pane" id="pane-kinetics">
+                <div class="slider-group">
+                  <label for="energyRange"><span>최대 ΔE<sub>a</sub> 잠재력</span><strong id="deltaEaValue">16.0 kJ/mol</strong></label>
+                  <div class="range-row">
+                    <input id="energyRange" data-key="deltaEa" type="range" min="0" max="28" step="0.5" value="16" />
+                    <input id="energyNumber" data-key="deltaEa" type="number" min="0" max="28" step="0.5" value="16" />
+                  </div>
+                  <p>Ti₃C₂Tₓ 말단기(-OH, -O, -F)의 이론 최대 활성화 에너지 저감량이며, D<sub>eff</sub>와 비산화율에 비례해 반영됩니다.</p>
+                </div>
+
+                <div class="slider-group">
+                  <label for="temperatureRange"><span>반응·보관 온도 T</span><strong id="temperatureValue">32 °C</strong></label>
+                  <div class="range-row">
+                    <input id="temperatureRange" data-key="temperature" type="range" min="10" max="80" step="1" value="32" />
+                    <input id="temperatureNumber" data-key="temperature" type="number" min="10" max="80" step="1" value="32" />
+                  </div>
+                  <p>고온은 k를 높이지만 발열 평형 수득률 저하와 수계 산화(TiO₂ 생성) 가속이라는 이중 손실을 유발합니다.</p>
+                </div>
+
+                <div class="slider-group">
+                  <label for="storageRange"><span>유통 보관 기간</span><strong id="storageDaysValue">30 일</strong></label>
+                  <div class="range-row">
+                    <input id="storageRange" data-key="storageDays" type="range" min="0" max="180" step="1" value="30" />
+                    <input id="storageNumber" data-key="storageDays" type="number" min="0" max="180" step="1" value="30" />
+                  </div>
+                  <p>시간 경과에 따른 반데르발스 재응집, 스토크스 침강, Ti₃C₂Tₓ 표면 산화를 누적 반영합니다.</p>
+                </div>
+
+                <div class="slider-group">
+                  <label for="oxygenRange"><span>용존 산소·포장 노출</span><strong id="oxygenValue">25 %</strong></label>
+                  <div class="range-row">
+                    <input id="oxygenRange" data-key="oxygen" type="range" min="0" max="100" step="1" value="25" />
+                    <input id="oxygenNumber" data-key="oxygen" type="number" min="0" max="100" step="1" value="25" />
+                  </div>
+                  <p>질소 퍼징·에어리스 펌프(낮은 값) vs 개방형 단지 용기(높은 값)의 산소 접촉도를 나타냅니다.</p>
+                </div>
+              </div>
+
+              <div id="inputNotice" class="input-notice hidden" role="status" aria-live="polite"></div>
+            </aside>
+          </main>
+        </section>
+
+        <!-- 02 공정·메커니즘 -->
+        <section class="tab-panel" id="flowTab" aria-labelledby="flowTabTitle">
+          <div class="pfd-interactive-grid">
+            <section class="panel-card">
+              <div class="section-head">
+                <h2 id="flowTabTitle">Ti₃C₂Tₓ 화장품 에멀젼 6단계 공정 및 분자 메커니즘 흐름도</h2>
+                <span class="status-pill" id="pfdActiveStepBadge">STEP 01 선택됨</span>
+              </div>
+              <div class="pfd-steps-grid" id="pfdStepsGrid" role="list" aria-label="6단계 공정 노드"></div>
+            </section>
+
+            <aside class="pfd-inspector" id="pfdInspector" aria-live="polite">
+              <div class="section-head" style="margin-bottom:0;">
+                <h2 id="inspectorTitle">STEP 01 · 원료 박리</h2>
+                <span class="status-pill stable" id="inspectorStatus">정상</span>
+              </div>
+              <div class="inspector-block">
+                <strong>실시간 측정치</strong>
+                <div id="inspectorMetric">-</div>
+              </div>
+              <div class="inspector-block">
+                <strong>핵심 화학·화공 수식</strong>
+                <div class="formula-box" id="inspectorFormula">-</div>
+              </div>
+              <div class="inspector-block">
+                <strong>단위조작 원리</strong>
+                <div id="inspectorPrinciple">-</div>
+              </div>
+              <div class="inspector-block">
+                <strong>전후 공정 연쇄 영향</strong>
+                <div id="inspectorChain">-</div>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- 03 QC 분석실 -->
+        <section class="tab-panel" id="qcTab" aria-labelledby="qcTabTitle">
+          <section class="qc-banner approved" id="qcBanner" aria-live="polite">
+            <div>
+              <h2 class="qc-banner-title" id="qcBannerTitle">최종 화장품 제형 판정: 출하 적합</h2>
+              <p class="qc-banner-sub" id="qcBannerSub">5개 제형 품질·안정성 기준을 모두 충족했습니다.</p>
+            </div>
+            <span class="status-pill stable" id="qcBannerPill">5 / 5 PASS</span>
           </section>
 
-          <aside class="control-console" aria-labelledby="controlTitle">
+          <div class="qc-top-grid">
+            <section class="panel-card">
+              <div class="section-head">
+                <h2 id="qcTabTitle">화장품 제형 품질시험성적서 (QC)</h2>
+              </div>
+              <div class="table-wrap">
+                <table id="qcTable" class="model-table" aria-label="화장품 제형 QC 5항목 성적서">
+                  <thead>
+                    <tr>
+                      <th>시험 항목</th>
+                      <th>출하 기준</th>
+                      <th>현재 측정치</th>
+                      <th>판정</th>
+                      <th>비고</th>
+                    </tr>
+                  </thead>
+                  <tbody id="qcTableBody"></tbody>
+                </table>
+              </div>
+            </section>
+
+            <section class="panel-card">
+              <div class="section-head">
+                <h2>시각적 외관·색도·유변 QC</h2>
+                <span class="status-pill" id="vialStatusPill">균일 에멀젼</span>
+              </div>
+              <div class="vial-stage">
+                <div class="emulsion-vial" aria-label="에멀젼 시료 바이알 외관">
+                  <div class="vial-liquid" id="vialLiquid">
+                    <div class="vial-sediment" id="vialSediment"></div>
+                  </div>
+                </div>
+                <dl class="vial-metrics">
+                  <div><dt>외관 판정</dt><dd id="vialAppearance">청록 균일 분산상</dd></div>
+                  <div><dt>유효 응집 입도 d<sub>eff</sub></dt><dd id="qcEffDiam">120 nm</dd></div>
+                  <div><dt>제형 점도 η</dt><dd id="qcViscosity">1,120 cP</dd></div>
+                  <div><dt>침강·층분리 위험</dt><dd id="qcSedimentRisk">4.2 %</dd></div>
+                  <div><dt>산화 변색률 (TiO₂)</dt><dd id="qcOxidation">2.1 %</dd></div>
+                </dl>
+              </div>
+            </section>
+          </div>
+
+          <section class="panel-card">
             <div class="section-head">
-              <div>
-                <p class="eyebrow">Control Console</p>
-                <h2 id="controlTitle">입력 변수 제어</h2>
-              </div>
+              <h2>화학Ⅱ·화공 비교 분석 브리핑</h2>
+              <button class="btn small primary" id="qcCompareTrigger" type="button">A/B 비교 갱신</button>
             </div>
-
-            <div class="slider-group">
-              <label for="concentrationRange"><span>MXene 농도 C_MXene</span><strong id="concentrationValue">1.8 wt%</strong></label>
-              <div class="range-row">
-                <input id="concentrationRange" data-key="concentration" type="range" min="0.1" max="5" step="0.1" value="1.8">
-                <input id="concentrationNumber" data-key="concentration" type="number" min="0.1" max="5" step="0.1" value="1.8">
-              </div>
-              <p>고형분 농도가 높을수록 촉매 후보 표면은 늘지만, 응집 조건에서는 점도 상승과 노출 면적 손실이 커집니다.</p>
-            </div>
-
-            <div class="slider-group">
-              <label for="particleRange"><span>평균 입자 크기 d_p</span><strong id="particleSizeValue">120 nm</strong></label>
-              <div class="range-row">
-                <input id="particleRange" data-key="particleSize" type="range" min="40" max="500" step="5" value="120">
-                <input id="particleNumber" data-key="particleSize" type="number" min="40" max="500" step="5" value="120">
-              </div>
-              <p>입자 크기가 작을수록 단위 질량당 표면적이 증가하는 방향으로 계산됩니다.</p>
-            </div>
-
-            <div class="slider-group">
-              <label for="dispersionRange"><span>분산도 D</span><strong id="dispersionValue">90 %</strong></label>
-              <div class="range-row">
-                <input id="dispersionRange" data-key="dispersion" type="range" min="0" max="100" step="1" value="90">
-                <input id="dispersionNumber" data-key="dispersion" type="number" min="0" max="100" step="1" value="90">
-              </div>
-              <p>0%에서도 최소 표면적 보정값을 유지해 촉매 활성이 완전히 0이 되는 논리 오류를 막습니다.</p>
-            </div>
-
-            <div class="slider-group">
-              <label for="energyRange"><span>활성화 에너지 변화량 ΔE_a</span><strong id="deltaEaValue">18 kJ/mol</strong></label>
-              <div class="range-row">
-                <input id="energyRange" data-key="deltaEa" type="range" min="0" max="35" step="0.5" value="18">
-                <input id="energyNumber" data-key="deltaEa" type="number" min="0" max="35" step="0.5" value="18">
-              </div>
-              <p>분산도가 높을수록 이 값이 더 크게 반영되어 Arrhenius 식의 E_a가 낮아집니다.</p>
-            </div>
-
-            <div class="slider-group">
-              <label for="temperatureRange"><span>온도 T</span><strong id="temperatureValue">35 °C</strong></label>
-              <div class="range-row">
-                <input id="temperatureRange" data-key="temperature" type="range" min="10" max="80" step="1" value="35">
-                <input id="temperatureNumber" data-key="temperature" type="number" min="10" max="80" step="1" value="35">
-              </div>
-              <p>온도는 반응 속도에는 유리하게, 발열 반응 평형 수득률에는 불리하게 작용할 수 있습니다.</p>
-            </div>
-          </aside>
-        </main>
-      </section>
-
-      <section class="tab-panel" id="learningTab">
-        <div class="learning-grid">
-          <article class="learning-card full">
-            <p class="eyebrow">Learning Notes</p>
-            <h2>이 시뮬레이터를 한 문장으로 설명하면</h2>
-            <p><strong>MXene 입자가 잘 퍼져 있으면 반응물이 닿는 면이 많아져 항산화 반응이 더 잘 일어나고, 입자가 뭉치면 그 효과가 크게 줄어든다</strong>는 것을 숫자로 확인하는 도구입니다.</p>
-            <p>실제 화장품 회사의 정밀 계산 프로그램은 아니며, 고등학교 화학Ⅱ 개념을 탐구 보고서로 설명하기 위한 교육용 모델입니다.</p>
-          </article>
-          <article class="learning-card">
-            <h3>1. 표면적은 “닿을 수 있는 면”입니다</h3>
-            <p>가루가 한 덩어리로 뭉치면 안쪽 면은 밖에서 잘 닿지 않습니다. MXene도 마찬가지로 잘 퍼져야 에멀젼 속 성분과 많이 만납니다.</p>
-            <p><strong>발표 표현:</strong> “분산도가 높아지면 같은 양의 MXene이라도 실제로 반응에 참여하는 표면이 늘어난다.”</p>
-          </article>
-          <article class="learning-card">
-            <h3>2. 촉매는 반응을 쉽게 시작하게 합니다</h3>
-            <p>화학Ⅱ에서 촉매는 반응이 넘어야 하는 에너지 장벽, 즉 활성화 에너지를 낮춥니다. 이 앱에서는 MXene이 잘 퍼져 있을수록 촉매 표면이 더 잘 드러난다고 봅니다.</p>
-            <p><strong>발표 표현:</strong> “고분산 상태에서는 촉매가 더 많이 노출되어 활성화 에너지가 낮아지고, 반응 속도 상수 k가 커진다.”</p>
-          </article>
-          <article class="learning-card">
-            <h3>3. 온도는 항상 높다고 좋은 것이 아닙니다</h3>
-            <p>온도를 올리면 보통 반응은 빨라집니다. 하지만 평형까지 생각하면 너무 높은 온도는 최종 수득률에 불리할 수 있습니다.</p>
-            <p><strong>발표 표현:</strong> “온도는 속도에는 도움이 되지만, 평형 조건까지 고려하면 최적값을 찾아야 한다.”</p>
-          </article>
-          <article class="learning-card">
-            <h3>4. 최종 제형은 “화장품으로 쓸 수 있는 상태”를 뜻합니다</h3>
-            <p>고분산 제형은 입자가 고르게 퍼져 안정적이라고 해석합니다. 응집 제형은 뭉침, 침전, 점도 증가 가능성이 있어 품질이 떨어질 수 있습니다.</p>
-            <p><strong>발표 표현:</strong> “분산 안정성은 촉매 활성뿐 아니라 화장품 제형의 안정성에도 영향을 준다.”</p>
-          </article>
-        </div>
-      </section>
-
-      <section class="tab-panel" id="inquiryTab">
-        <div class="inquiry-grid">
-          <section class="inquiry-record full">
-            <p class="eyebrow">Inquiry Flow</p>
-            <h2>발표 준비 순서</h2>
-            <div class="inquiry-flow" aria-label="탐구 절차">
-              <article><strong>1. 문제 제기</strong><p>“MXene이 잘 퍼진 화장품과 뭉친 화장품은 항산화 효과가 다를까?”라고 질문을 세웁니다.</p></article>
-              <article><strong>2. 실험 실행</strong><p>분산 조건과 응집 조건을 각각 선택하고 실험 시작을 눌러 결과를 기록합니다.</p></article>
-              <article><strong>3. 숫자 비교</strong><p>표면적, k, 공정효율 중 어떤 값이 가장 크게 달라졌는지 봅니다.</p></article>
-              <article><strong>4. 결론 발표</strong><p>최종 제형 판정과 화학Ⅱ 개념을 연결해 3문장으로 정리합니다.</p></article>
+            <div class="report-body" id="reportBody">
+              <p>현재 조건에서 Ti₃C₂Tₓ의 제타 전위, 산화 잔존율, 유효 표면적, 활성화 에너지 감소, 공정 효율을 실시간 계산하고 있습니다.</p>
+              <p class="notice">분산 실험과 응집 실험을 모두 실행하면 정량 비교 리포트가 생성됩니다.</p>
             </div>
           </section>
-          <section class="inquiry-record full">
-            <h3>이 시뮬레이터 기반 탐구질문</h3>
-            <ol class="question-list">
-              <li>분산 조건과 응집 조건 중 최종 제형으로 더 적합한 조건은 무엇인가?</li>
-              <li>분산도 D가 바뀔 때 유효 표면적은 얼마나 달라지는가?</li>
-              <li>유효 표면적 변화와 반응 속도 상수 k 변화는 같은 방향으로 움직이는가?</li>
-              <li>응집 조건에서 공정효율이 낮아지는 가장 큰 이유는 무엇인가?</li>
-              <li>활성화 에너지 E_a가 낮아지면 왜 반응 속도가 빨라진다고 설명할 수 있는가?</li>
-              <li>온도를 올렸을 때 반응 속도와 공정효율이 항상 함께 좋아지는가?</li>
-              <li>MXene 농도를 높이면 언제부터 응집 위험을 함께 고려해야 하는가?</li>
-              <li>평균 입자 크기가 작아질수록 제형 안정성과 항산화 활성에는 어떤 장점이 있는가?</li>
-              <li>최종 제형 판정이 “고분산” 또는 “응집 불안정”으로 달라지는 기준은 무엇인가?</li>
-              <li>화장품 제형 개발에서 성분의 종류뿐 아니라 분산 안정성을 함께 봐야 하는 이유는 무엇인가?</li>
-            </ol>
-          </section>
-        </div>
-      </section>
+        </section>
 
-      <section class="tab-panel" id="flowTab">
-        <div class="flow-grid">
-          <section class="flow-board full">
-            <p class="eyebrow">Process Flow</p>
-            <h2>실험이 진행될 때 앱이 보는 순서</h2>
-            <div class="flow-line" aria-label="공정 흐름도">
-              <article class="flow-step"><strong>조건 선택</strong><p>분산 조건인지 응집 조건인지 고릅니다.</p><span class="flow-arrow">1</span></article>
-              <article class="flow-step"><strong>입자 상태 변화</strong><p>MXene이 퍼지는지, 뭉치는지 계산합니다.</p><span class="flow-arrow">2</span></article>
-              <article class="flow-step"><strong>닿는 면적 계산</strong><p>반응물이 만날 수 있는 표면적을 구합니다.</p><span class="flow-arrow">3</span></article>
-              <article class="flow-step"><strong>반응 속도 계산</strong><p>촉매 효과 때문에 k가 어떻게 바뀌는지 봅니다.</p><span class="flow-arrow">4</span></article>
-              <article class="flow-step"><strong>제형 판정</strong><p>최종적으로 쓸 만한 에멀젼인지 판정합니다.</p><span class="flow-arrow">5</span></article>
+        <!-- 04 학습 -->
+        <section class="tab-panel" id="learningTab" aria-labelledby="learningTitle">
+          <div class="learning-grid">
+            <article class="learning-card full">
+              <h2 id="learningTitle">2022 개정 교육과정 연계 · Ti₃C₂Tₓ MXene 핵심 개념 노트</h2>
+              <p>본 시뮬레이터는 <strong>화학</strong>(유효 충돌·반응 속도·화학 평형·산-염기 pH), <strong>물질과 에너지</strong>(입자 간 인력·계면 현상·점도), <strong>화학 반응의 세계</strong>(촉매와 활성화 에너지·아레니우스 식·산화-환원 열화) 개념을 화장품 에멀젼 제형 공학에 통합한 <strong>교육용 정규화 모델</strong>입니다.</p>
+            </article>
+
+            <article class="learning-card">
+              <h3>1. 2D 나노시트 비표면적과 재응집(Restacking)</h3>
+              <p>Ti₃C₂Tₓ MXene은 아코디언처럼 층이 겹쳐진 2차원 판상 구조입니다. 초음파·고전단으로 단일층으로 박리(분산)되면 반응물이 닿는 유효 표면적(A<sub>eff</sub>)이 극대화되지만, 반데르발스 인력으로 재응집되면 안쪽 활성면이 가려집니다.</p>
+              <div class="formula-box">A_eff = A_base × D_boost × (1 - 0.76(1-D)²) × (1 - 산화손실)</div>
+            </article>
+
+            <article class="learning-card">
+              <h3>2. DLVO 이론: 제타 전위와 등전점(IEP)</h3>
+              <p>MXene 표면의 -OH, -O, -F 말단기는 중성~약산성 수용액에서 음전하(ζ ≈ -35~-45 mV)를 띠어 정전기적 반발로 응집을 막습니다. 그러나 pH가 3 부근의 등전점에 가까워지면 표면 전하가 중화되어(|ζ| &lt; 20 mV) 즉시 응집합니다.</p>
+              <div class="formula-box">|ζ_eff| = |ζ_elec(pH, C)| + Δζ_steric(분산제) ≥ 30 mV</div>
+            </article>
+
+            <article class="learning-card">
+              <h3>3. 분산제의 입체 안정화와 활성면 차폐 딜레마</h3>
+              <p>적정량(1.0~2.0 wt%)의 비이온성·고분자 분산제는 입자 표면에 보호막을 형성해 재응집과 산화를 함께 줄입니다. 반면 2.5 wt%를 크게 넘기면 두꺼운 고분자층이 촉매 활성점을 가리고 에멀젼 점도를 과도하게 높입니다.</p>
+              <div class="formula-box">과잉 분산제 → 유효 표면적 차폐 + 유변학 점도 폭주(>3,500 cP)</div>
+            </article>
+
+            <article class="learning-card">
+              <h3>4. 촉매의 활성화 에너지 저감과 아레니우스 식</h3>
+              <p>노출된 MXene 표면은 활성산소(ROS) 소거 반응에 더 낮은 에너지 경로를 제공해 E<sub>a</sub>를 낮춥니다. E<sub>a</sub>가 줄어들면 지수 항 exp(-E<sub>a</sub>/RT)가 급격히 커져 같은 온도에서도 반응 속도 상수 k가 수십 배 증가합니다.</p>
+              <div class="formula-box">k = A · exp(-E_a / RT),  E_a = E_a0 - ΔE_a(D_eff, A_eff, 비산화율)</div>
+            </article>
+
+            <article class="learning-card">
+              <h3>5. 온도 트레이드오프: 속도 vs 발열 평형 vs 산화</h3>
+              <p>온도를 높이면 반응 속도 상수 k는 커지지만, ① 발열 항산화 반응의 르샤틀리에 평형 이동으로 평형 수득률이 감소하고, ② MXene의 수계 산화가 지수적으로 빨라집니다. 따라서 최적 온도 구간(약 25~40°C)이 존재합니다.</p>
+              <div class="formula-box">효율(T) = 전환율 X₁₂₀(k ↑) × 평형·안정성 보정(T↑ 시 ↓)</div>
+            </article>
+
+            <article class="learning-card">
+              <h3>6. Ti₃C₂Tₓ 수계 산화 열화와 에어리스 포장 공학</h3>
+              <p>작은 박편일수록 가장자리 결함이 많아 물·용존 산소와 반응해 흰색 이산화티타늄(TiO₂)으로 변질되기 쉽습니다. 질소 퍼징·에어리스 펌프(산소 노출 감소)와 저온 보관, 약산성 pH 4.5~6.5 유지가 완제품 수명을 결정합니다.</p>
+              <div class="formula-box">Ti₃C₂Tₓ + O₂/H₂O → TiO₂ (회백색 변색 · 촉매 불활성화)</div>
+            </article>
+          </div>
+        </section>
+
+        <!-- 05 탐구 -->
+        <section class="tab-panel" id="inquiryTab" aria-labelledby="inquiryTitle">
+          <section class="panel-card">
+            <div class="section-head" style="margin-bottom:0;">
+              <h2 id="inquiryTitle">2022 개정 교육과정 연계 · 시뮬레이터 탐구 10선</h2>
+              <div class="inquiry-filter-bar" id="inquiryFilterBar" role="group" aria-label="교과목 필터"></div>
             </div>
           </section>
-          <section class="flow-board">
-            <h3>학생이 헷갈리기 쉬운 점</h3>
-            <ul>
-              <li>농도가 높다고 항상 좋은 것은 아닙니다. 뭉치면 표면적이 줄어듭니다.</li>
-              <li>온도가 높다고 항상 좋은 것도 아닙니다. 속도와 평형을 같이 봐야 합니다.</li>
-              <li>분산 조건과 응집 조건을 둘 다 실행해야 비교 결론이 생깁니다.</li>
-            </ul>
-          </section>
-          <section class="flow-board">
-            <h3>발표 결론 예시</h3>
-            <ul>
-              <li>“MXene은 잘 퍼져 있을수록 촉매로 작용할 표면이 늘어난다.”</li>
-              <li>“응집되면 같은 양을 넣어도 실제 효과가 줄어들 수 있다.”</li>
-              <li>“따라서 화장품 제형에서는 성분 자체뿐 아니라 분산 안정성도 중요하다.”</li>
-            </ul>
-          </section>
-        </div>
-      </section>
+          <div class="inquiry-grid" id="inquiryGrid"></div>
+        </section>
+      </div>
     </div>
 
-    <script>
-      (function () {
-        "use strict";
-
-        const defaults = {
-          concentration: 1.8,
-          particleSize: 120,
-          dispersion: 90,
-          deltaEa: 18,
-          temperature: 35
-        };
-
-        const ranges = {
-          concentration: { min: 0.1, max: 5, fallback: defaults.concentration, unit: "wt%" },
-          particleSize: { min: 40, max: 500, fallback: defaults.particleSize, unit: "nm" },
-          dispersion: { min: 0, max: 100, fallback: defaults.dispersion, unit: "%" },
-          deltaEa: { min: 0, max: 35, fallback: defaults.deltaEa, unit: "kJ/mol" },
-          temperature: { min: 10, max: 80, fallback: defaults.temperature, unit: "°C" }
-        };
-
-        const labels = {
-          concentration: "MXene 농도 C_MXene",
-          particleSize: "평균 입자 크기 d_p",
-          dispersion: "분산도 D",
-          deltaEa: "활성화 에너지 변화량 ΔE_a",
-          temperature: "온도 T"
-        };
-
-        const inputs = Array.from(document.querySelectorAll("[data-key]"));
-        const canvas = document.getElementById("particleCanvas");
-        const ctx = canvas.getContext("2d");
-        const resultBody = document.getElementById("resultBody");
-        const reportBody = document.getElementById("reportBody");
-        const experiments = { dispersed: null, aggregated: null };
-        let selectedScenario = "dispersed";
-        let particles = [];
-        let frame = 0;
-
-        function clampValue(key, value, alertOnInvalid) {
-          const spec = ranges[key];
-          const number = Number(value);
-          if (!Number.isFinite(number) || number < spec.min || number > spec.max) {
-            if (alertOnInvalid) {
-              alert(labels[key] + " 입력 범위가 벗어났습니다. " + spec.min + "-" + spec.max + " 범위로 제한하며 기본값으로 전환합니다.");
-            }
-            return spec.fallback;
-          }
-          return number;
-        }
-
-        function readState() {
-          const state = {};
-          inputs.forEach((input) => {
-            const key = input.dataset.key;
-            if (state[key] === undefined) {
-              state[key] = clampValue(key, input.value, false);
-            }
-          });
-          return state;
-        }
-
-        function syncInputs(key, value) {
-          inputs.forEach((input) => {
-            if (input.dataset.key === key) {
-              input.value = value;
-            }
-          });
-        }
-
-        function applyScenarioDispersion(value) {
-          syncInputs("dispersion", value);
-          updateLive();
-        }
-
-        function stateWithDispersion(value) {
-          const state = readState();
-          state.dispersion = value;
-          return state;
-        }
-
-        function calculate(state) {
-          const dispersionRatio = state.dispersion / 100;
-          const kelvin = state.temperature + 273.15;
-          const baseSurfaceArea = 0.18 + (state.concentration * 9.8) / Math.sqrt(state.particleSize);
-          const dispersionBoost = 0.22 + Math.pow(Math.max(dispersionRatio, 0), 1.7) * 3.6;
-          const aggregationPenalty = 1 - Math.pow(1 - dispersionRatio, 2) * 0.76;
-          const surfaceArea = Math.max(0.12, baseSurfaceArea * dispersionBoost * aggregationPenalty);
-          const highDispersionSurface = Math.max(0.12, baseSurfaceArea * (0.22 + Math.pow(1, 1.7) * 3.6));
-          const surfaceLoss = Math.max(0, (highDispersionSurface - surfaceArea) / highDispersionSurface * 100);
-          const baseEaKj = 62;
-          const surfaceContribution = Math.min(1.18, surfaceArea / 9);
-          const activationDrop = state.deltaEa * Math.pow(dispersionRatio, 1.15) * surfaceContribution;
-          const activationEnergy = Math.max(24, baseEaKj - activationDrop);
-          const preExponential = 220000;
-          const gasConstant = 8.314;
-          const rateConstant = preExponential * Math.exp(-(activationEnergy * 1000) / (gasConstant * kelvin));
-          const reactionTime = 120;
-          const conversion = 1 - Math.exp(-rateConstant * reactionTime);
-          let equilibriumFactor = 0.88 - Math.max(0, state.temperature - 35) * 0.0038 + Math.max(0, 35 - state.temperature) * 0.0012;
-          equilibriumFactor += (dispersionRatio - 0.5) * 0.12;
-          equilibriumFactor = Math.min(0.98, Math.max(0.42, equilibriumFactor));
-          const processEfficiency = Math.min(99.2, Math.max(0, conversion * equilibriumFactor * 100));
-          return {
-            surfaceArea,
-            surfaceLoss,
-            activationDrop,
-            activationEnergy,
-            rateConstant,
-            equilibriumFactor,
-            processEfficiency,
-            aggregationIndex: 1 - dispersionRatio
-          };
-        }
-
-        function formatExp(value) {
-          return Number(value).toExponential(2).replace("e", " × 10^");
-        }
-
-        function pct(value) {
-          return value.toFixed(1) + " %";
-        }
-
-        function formatDelta(value, unit) {
-          const sign = value > 0 ? "+" : "";
-          return sign + value.toFixed(2) + " " + unit;
-        }
-
-        function formatPercentDelta(value) {
-          const sign = value > 0 ? "+" : "";
-          return sign + value.toFixed(1) + " %p";
-        }
-
-        function percentChange(before, after) {
-          if (before <= 0) {
-            return 0;
-          }
-          return (after - before) / before * 100;
-        }
-
-        function formatRateFactor(before, after) {
-          if (before <= 0 || after <= 0) {
-            return "비교 불가";
-          }
-          const factor = after / before;
-          if (factor >= 1) {
-            return factor.toFixed(1) + "배 증가";
-          }
-          return (1 / factor).toFixed(1) + "배 감소";
-        }
-
-        function buildRunExplanation(label, beforeState, afterState, before, after) {
-          const surfaceDelta = after.surfaceArea - before.surfaceArea;
-          const energyDelta = after.activationEnergy - before.activationEnergy;
-          const yieldDelta = after.processEfficiency - before.processEfficiency;
-          const isDispersionRun = afterState.dispersion > beforeState.dispersion;
-          const observation = isDispersionRun
-            ? "분산도가 올라가면서 입자들이 더 넓게 퍼졌고, 유효 표면적이 " + Math.abs(surfaceDelta).toFixed(2) + " m²/L 증가했습니다."
-            : "분산도가 낮아지면서 입자들이 뭉친 상태로 계산되었고, 유효 표면적이 " + Math.abs(surfaceDelta).toFixed(2) + " m²/L 감소했습니다.";
-          const cause = isDispersionRun
-            ? "같은 양의 MXene이라도 잘 흩어지면 반응물이 닿을 수 있는 면이 많아집니다. 그래서 항산화 반응이 일어날 자리가 늘어납니다."
-            : "응집되면 입자 안쪽 표면은 반응물과 접촉하기 어렵습니다. 농도가 같아도 실제로 작동하는 촉매 표면은 줄어듭니다.";
-          const chemistry = isDispersionRun
-            ? "촉매가 더 잘 노출되면 활성화 에너지 E_a가 " + Math.abs(energyDelta).toFixed(1) + " kJ/mol 낮아져 k가 " + formatRateFactor(before.rateConstant, after.rateConstant) + "했습니다. 이것이 촉매가 반응 속도를 높이는 방식입니다."
-            : "촉매 표면이 가려지면 활성화 에너지 감소 효과가 약해져 E_a가 " + Math.abs(energyDelta).toFixed(1) + " kJ/mol 높아지고 k가 " + formatRateFactor(before.rateConstant, after.rateConstant) + "했습니다.";
-          const formulation = isDispersionRun
-            ? "화장품 제형 관점에서는 고분산 상태가 제형 안정성과 피부 흡수 유효 표면적 확보에 유리합니다. 이 조건에서는 공정 효율이 " + Math.abs(yieldDelta).toFixed(1) + "%p 증가했습니다."
-            : "화장품 제형 관점에서는 응집이 점도 상승, 침전, 피부 흡수 유효 표면적 감소로 이어질 수 있습니다. 이 조건에서는 공정 효율이 " + Math.abs(yieldDelta).toFixed(1) + "%p 감소했습니다.";
-          return [
-            ["관찰", observation],
-            ["원인", cause],
-            ["화학Ⅱ 연결", chemistry],
-            ["제형 의미", formulation]
-          ];
-        }
-
-        function renderExplanation(items) {
-          document.getElementById("runExplanation").innerHTML = items.map((item) => (
-            '<div class="explain-item"><strong>' + item[0] + '</strong>' + item[1] + '</div>'
-          )).join("");
-        }
-
-        function setScenario(scenario) {
-          selectedScenario = scenario;
-          const state = readState();
-          document.getElementById("runDispersed").classList.toggle("selected", scenario === "dispersed");
-          document.getElementById("runAggregated").classList.toggle("selected", scenario === "aggregated");
-          const fixedText = "농도 " + state.concentration.toFixed(1) + " wt%, 입자 " + state.particleSize.toFixed(0) + " nm, ΔE_a " + state.deltaEa.toFixed(1).replace(".0", "") + " kJ/mol, 온도 " + state.temperature.toFixed(0) + "°C 유지";
-          if (scenario === "dispersed") {
-            document.getElementById("scenarioName").textContent = "분산 조건";
-            document.getElementById("scenarioVariable").textContent = "분산도 D만 증가";
-            document.getElementById("scenarioChange").textContent = "D=30% → D=90%";
-            document.getElementById("scenarioFixed").textContent = fixedText;
-            document.getElementById("runNarrative").textContent = "분산 조건이 선택되었습니다. 실험 시작을 누르면 분산도 D가 30%에서 90%로 올라가는 변화를 실행합니다.";
-            return;
-          }
-          document.getElementById("scenarioName").textContent = "응집 조건";
-          document.getElementById("scenarioVariable").textContent = "분산도 D만 감소";
-          document.getElementById("scenarioChange").textContent = "D=90% → D=30%";
-          document.getElementById("scenarioFixed").textContent = fixedText;
-          document.getElementById("runNarrative").textContent = "응집 조건이 선택되었습니다. 실험 시작을 누르면 분산도 D가 90%에서 30%로 낮아지는 변화를 실행합니다.";
-        }
-
-        function classifyFormulation(afterState, before, after) {
-          if (afterState.dispersion >= 80 && after.processEfficiency >= before.processEfficiency) {
-            return {
-              name: "고분산 MXene 항산화 에멀젼",
-              efficiency: "공정 효율이 " + before.processEfficiency.toFixed(1) + "%에서 " + after.processEfficiency.toFixed(1) + "%로 증가했습니다. 같은 반응 시간 안에서 항산화 반응이 더 많이 진행된 조건입니다.",
-              meaning: "최종 제형은 MXene 표면이 잘 노출된 상태로 해석됩니다. 제형 안정성, 피부 흡수 유효 표면적, 촉매 활성 설명에 적합합니다."
-            };
-          }
-          if (afterState.dispersion <= 35) {
-            return {
-              name: "응집 불안정 MXene 에멀젼",
-              efficiency: "공정 효율이 " + before.processEfficiency.toFixed(1) + "%에서 " + after.processEfficiency.toFixed(1) + "%로 감소했습니다. 반응 속도와 표면적 손실이 동시에 나타난 조건입니다.",
-              meaning: "최종 제형은 입자 응집 때문에 침전, 점도 증가, 피부 흡수 유효 표면적 감소 위험이 있는 상태로 해석됩니다."
-            };
-          }
-          return {
-            name: "부분 분산 MXene 에멀젼",
-            efficiency: "공정 효율 변화가 제한적입니다. 일부 표면은 노출되지만 응집 손실도 남아 있는 중간 조건입니다.",
-            meaning: "최종 제형은 분산제, 혼합 조건, 점도 조절을 추가로 최적화해야 하는 상태로 해석됩니다."
-          };
-        }
-
-        function renderFinalProduct(afterState, before, after) {
-          const product = classifyFormulation(afterState, before, after);
-          document.getElementById("finalFormulation").textContent = product.name;
-          document.getElementById("finalEfficiencyMeaning").textContent = product.efficiency;
-          document.getElementById("finalProductMeaning").textContent = product.meaning;
-        }
-
-        function renderExperimentRun(label, beforeState, afterState) {
-          const before = calculate(beforeState);
-          const after = calculate(afterState);
-          const progress = document.getElementById("runProgress");
-          const percent = document.getElementById("runPercent");
-          const narrative = document.getElementById("runNarrative");
-
-          progress.style.width = "0%";
-          percent.textContent = "실행 중";
-          narrative.textContent = label + " 실행 중: D=" + beforeState.dispersion + "% 조건에서 D=" + afterState.dispersion + "% 조건으로 바뀌는 영향을 계산합니다.";
-
-          document.getElementById("changeDispersion").textContent = beforeState.dispersion + "% → " + afterState.dispersion + "% (" + formatPercentDelta(afterState.dispersion - beforeState.dispersion) + ")";
-          document.getElementById("changeSurface").textContent = before.surfaceArea.toFixed(2) + " → " + after.surfaceArea.toFixed(2) + " m²/L (" + formatDelta(after.surfaceArea - before.surfaceArea, "m²/L") + ")";
-          document.getElementById("changeRate").textContent = formatExp(before.rateConstant) + " → " + formatExp(after.rateConstant) + " s⁻¹ (" + percentChange(before.rateConstant, after.rateConstant).toFixed(1) + "%)";
-          document.getElementById("changeYield").textContent = before.processEfficiency.toFixed(1) + "% → " + after.processEfficiency.toFixed(1) + "% (" + formatPercentDelta(after.processEfficiency - before.processEfficiency) + ")";
-          renderExplanation(buildRunExplanation(label, beforeState, afterState, before, after));
-          renderFinalProduct(afterState, before, after);
-
-          window.clearTimeout(renderExperimentRun.timer);
-          window.clearTimeout(renderExperimentRun.completeTimer);
-          renderExperimentRun.timer = window.setTimeout(() => {
-            progress.style.width = "100%";
-          }, 60);
-          renderExperimentRun.completeTimer = window.setTimeout(() => {
-            percent.textContent = "완료";
-            narrative.textContent = label + " 완료: 변화량 카드는 버튼 실행 전후의 차이를 보여주며, 아래 표에는 실험 후 조건이 기록됩니다.";
-          }, 4550);
-        }
-
-        function runSelectedExperiment() {
-          if (selectedScenario === "dispersed") {
-            const beforeState = stateWithDispersion(30);
-            const afterState = stateWithDispersion(90);
-            renderExperimentRun("분산 실험", beforeState, afterState);
-            applyScenarioDispersion(90);
-            experiments.dispersed = createRecord("정상 분산 실험");
-            renderTable();
-            renderSingleReport(experiments.dispersed);
-            return;
-          }
-          const beforeState = stateWithDispersion(90);
-          const afterState = stateWithDispersion(30);
-          renderExperimentRun("응집 실험", beforeState, afterState);
-          applyScenarioDispersion(30);
-          experiments.aggregated = createRecord("응집 발생 실험");
-          renderTable();
-          renderSingleReport(experiments.aggregated);
-        }
-
-        function updateLive() {
-          const state = readState();
-          const result = calculate(state);
-
-          document.getElementById("concentrationValue").textContent = state.concentration.toFixed(1) + " wt%";
-          document.getElementById("particleSizeValue").textContent = state.particleSize.toFixed(0) + " nm";
-          document.getElementById("dispersionValue").textContent = state.dispersion.toFixed(0) + " %";
-          document.getElementById("deltaEaValue").textContent = state.deltaEa.toFixed(1).replace(".0", "") + " kJ/mol";
-          document.getElementById("temperatureValue").textContent = state.temperature.toFixed(0) + " °C";
-
-          document.getElementById("liveSurface").textContent = result.surfaceArea.toFixed(2) + " m²/L";
-          document.getElementById("liveEa").textContent = result.activationEnergy.toFixed(1) + " kJ/mol";
-          document.getElementById("liveRate").textContent = formatExp(result.rateConstant) + " s⁻¹";
-          document.getElementById("liveYield").textContent = result.processEfficiency.toFixed(1) + " %";
-
-          document.getElementById("unitDispersion").textContent = state.dispersion.toFixed(0) + " %";
-          document.getElementById("unitAggIndex").textContent = result.aggregationIndex.toFixed(2);
-          document.getElementById("unitSurface").textContent = result.surfaceArea.toFixed(2) + " m²/L";
-          document.getElementById("unitLoss").textContent = pct(result.surfaceLoss);
-          document.getElementById("unitRate").textContent = formatExp(result.rateConstant) + " s⁻¹";
-          document.getElementById("unitEnergyDrop").textContent = result.activationDrop.toFixed(1) + " kJ/mol";
-          document.getElementById("unitEq").textContent = pct(result.equilibriumFactor * 100);
-          document.getElementById("unitYield").textContent = pct(result.processEfficiency);
-
-          document.getElementById("dispersionGauge").style.width = state.dispersion + "%";
-          document.getElementById("surfaceGauge").style.width = Math.min(100, result.surfaceArea * 10) + "%";
-          document.getElementById("rateGauge").style.width = Math.min(100, result.rateConstant * 1800) + "%";
-          document.getElementById("yieldGauge").style.width = result.processEfficiency + "%";
-
-          setStatusCards(state, result);
-          drawParticles(state, result);
-        }
-
-        function setStatusCards(state, result) {
-          const dispersionState = document.getElementById("dispersionState");
-          const eventState = document.getElementById("eventState");
-          const cards = [
-            document.getElementById("unit-dispersion"),
-            document.getElementById("unit-surface"),
-            document.getElementById("unit-catalyst"),
-            document.getElementById("unit-yield")
-          ];
-          cards.forEach((card) => card.classList.remove("warn", "danger"));
-          dispersionState.className = "status-pill stable";
-          eventState.className = "status-pill";
-          if (state.dispersion < 35) {
-            dispersionState.textContent = "응집 우세 조건";
-            dispersionState.className = "status-pill danger";
-            eventState.textContent = "표면적 급감";
-            eventState.className = "status-pill danger";
-            cards[0].classList.add("danger");
-            cards[1].classList.add("danger");
-          } else if (state.dispersion < 70) {
-            dispersionState.textContent = "부분 응집 조건";
-            dispersionState.className = "status-pill warn";
-            eventState.textContent = "제형 안정성 주의";
-            eventState.className = "status-pill warn";
-            cards[0].classList.add("warn");
-            cards[1].classList.add("warn");
-          } else {
-            dispersionState.textContent = "고분산 조건";
-            eventState.textContent = result.processEfficiency > 55 ? "생산성 확보" : "반응 진행 중";
-            eventState.className = "status-pill stable";
-          }
-          if (state.temperature > 65) {
-            document.getElementById("unit-yield").classList.add("warn");
-          }
-        }
-
-        function createRecord(label) {
-          const state = readState();
-          state.temperature = clampValue("temperature", state.temperature, true);
-          syncInputs("temperature", state.temperature);
-          return { label, state, result: calculate(state), recordedAt: new Date() };
-        }
-
-        function renderTable() {
-          const rows = [experiments.dispersed, experiments.aggregated].filter(Boolean);
-          if (!rows.length) {
-            resultBody.innerHTML = '<tr><td class="empty" colspan="7">분산 실험과 응집 실험을 순서대로 기록하십시오.</td></tr>';
-            return;
-          }
-          resultBody.innerHTML = rows.map((record) => (
-            "<tr>" +
-              "<td>" + record.label + "</td>" +
-              "<td>" + record.state.dispersion.toFixed(0) + " %</td>" +
-              "<td>" + record.result.surfaceArea.toFixed(2) + " m²/L</td>" +
-              "<td>" + record.result.activationEnergy.toFixed(1) + " kJ/mol</td>" +
-              "<td>" + formatExp(record.result.rateConstant) + " s⁻¹</td>" +
-              "<td>" + pct(record.result.equilibriumFactor * 100) + "</td>" +
-              "<td>" + pct(record.result.processEfficiency) + "</td>" +
-            "</tr>"
-          )).join("");
-        }
-
-        function renderSingleReport(record) {
-          reportBody.innerHTML =
-            "<p><strong>" + record.label + " 기록 완료</strong></p>" +
-            "<p><strong>1. 관찰:</strong> 분산도 " + record.state.dispersion.toFixed(0) +
-            "% 조건에서 유효 표면적은 " + record.result.surfaceArea.toFixed(2) +
-            " m²/L, 반응 속도 상수 k = " + formatExp(record.result.rateConstant) +
-            " s⁻¹, 공정 효율은 " + record.result.processEfficiency.toFixed(1) + "%입니다.</p>" +
-            "<p><strong>2. 해석:</strong> 이 값 하나만으로는 좋고 나쁨을 단정하기 어렵습니다. 같은 농도와 온도에서 분산 조건과 응집 조건을 나란히 비교해야 MXene 표면 노출, 촉매 활성, 제형 안정성의 차이를 설명할 수 있습니다.</p>" +
-            "<p><strong>3. 다음 행동:</strong> 다른 조건을 선택하고 <strong>실험 시작</strong>을 눌러 두 조건을 모두 기록한 뒤 <strong>결과 비교</strong>를 실행하십시오.</p>";
-        }
-
-        function compareExperiments() {
-          const high = experiments.dispersed;
-          const low = experiments.aggregated;
-          if (!high || !low) {
-            reportBody.innerHTML = '<p class="notice">분산 실험과 응집 실험 데이터가 모두 쌓여야 비교 분석이 가능합니다.</p>';
-            return;
-          }
-
-          const surfaceDrop = percentDrop(high.result.surfaceArea, low.result.surfaceArea);
-          const rateDrop = percentDrop(high.result.rateConstant, low.result.rateConstant);
-          const efficiencyDrop = percentDrop(high.result.processEfficiency, low.result.processEfficiency);
-          const optimum = estimateOptimum(high.state);
-          const eaGap = low.result.activationEnergy - high.result.activationEnergy;
-
-          document.getElementById("surfaceDropCard").textContent = surfaceDrop.toFixed(1) + " %";
-          document.getElementById("rateDropCard").textContent = rateDrop.toFixed(1) + " %";
-          document.getElementById("optimumCard").textContent = "D = " + optimum.dispersion + " %, 효율 " + optimum.efficiency.toFixed(1) + " %";
-
-          reportBody.innerHTML =
-            "<p><strong>비교 결론:</strong> 분산도 " + high.state.dispersion.toFixed(0) + "% 조건을 " +
-            low.state.dispersion.toFixed(0) + "% 응집 조건과 비교하면, 유효 표면적은 " + surfaceDrop.toFixed(1) +
-            "%, 반응 속도 상수 k는 " + rateDrop.toFixed(1) + "%, 공정 효율은 " +
-            efficiencyDrop.toFixed(1) + "% 감소했습니다.</p>" +
-            "<p><strong>1. 표면적 관찰:</strong> MXene은 얇은 판상 입자라고 가정했습니다. 잘 분산되면 판의 넓은 면이 에멀젼 속 반응물과 접촉하지만, 응집되면 입자끼리 겹쳐 안쪽 표면이 가려집니다. 그래서 같은 농도라도 응집 조건에서는 실제로 작동하는 유효 표면적이 줄어듭니다.</p>" +
-            "<p><strong>2. 촉매와 활성화 에너지:</strong> 고분산 MXene은 응집 조건보다 활성화 에너지를 " +
-            eaGap.toFixed(1) + " kJ/mol 낮춘 것으로 계산되었습니다. 화학Ⅱ에서 촉매는 반응물과 생성물의 에너지 차이를 바꾸는 것이 아니라, 더 낮은 활성화 에너지 경로를 제공해 반응 속도 상수 k를 키웁니다.</p>" +
-            "<p><strong>3. 평형과 온도 해석:</strong> 온도 " + high.state.temperature.toFixed(0) +
-            "°C에서는 온도 상승이 k를 키워 속도에는 유리할 수 있지만, 발열 반응으로 가정한 평형 수득률에는 불리할 수 있습니다. 따라서 최고 온도나 최고 농도가 항상 최적 조건은 아닙니다.</p>" +
-            "<p><strong>4. 화장품 제형 의미:</strong> 응집은 점도 증가, 침전, 피부 흡수 유효 표면적 감소로 이어질 수 있습니다. 이 시뮬레이션에서 최적 분산점 추정값은 D = " +
-            optimum.dispersion + "%, 예측 공정 효율은 " + optimum.efficiency.toFixed(1) +
-            "%입니다. 탐구 보고서에서는 \"분산 안정성이 촉매 활성과 제형 안정성을 동시에 좌우한다\"는 결론으로 정리할 수 있습니다.</p>";
-
-        }
-
-        function percentDrop(reference, target) {
-          if (reference <= 0) return 0;
-          return Math.max(0, (reference - target) / reference * 100);
-        }
-
-        function estimateOptimum(baseState) {
-          let best = { dispersion: 0, efficiency: -1 };
-          for (let d = 0; d <= 100; d += 5) {
-            const result = calculate({
-              concentration: baseState.concentration,
-              particleSize: baseState.particleSize,
-              dispersion: d,
-              deltaEa: baseState.deltaEa,
-              temperature: baseState.temperature
-            });
-            if (result.processEfficiency > best.efficiency) {
-              best = { dispersion: d, efficiency: result.processEfficiency };
-            }
-          }
-          return best;
-        }
-
-        function drawParticles(state, result) {
-          const w = canvas.width;
-          const h = canvas.height;
-          const dRatio = state.dispersion / 100;
-          const count = Math.round(30 + state.concentration * 18);
-          if (particles.length !== count) seedParticles(count);
-
-          ctx.clearRect(0, 0, w, h);
-          ctx.fillStyle = "#f9fcfb";
-          ctx.fillRect(0, 0, w, h);
-          ctx.fillStyle = "#e7f1ed";
-          ctx.fillRect(28, 30, w - 56, h - 60);
-          ctx.strokeStyle = "#cbd8d2";
-          ctx.lineWidth = 2;
-          ctx.strokeRect(28, 30, w - 56, h - 60);
-
-          const clusterCount = Math.max(2, Math.round((1 - dRatio) * 8));
-          const centers = [];
-          for (let c = 0; c < clusterCount; c += 1) {
-            centers.push({ x: 80 + (c * 137 + 90) % (w - 160), y: 82 + (c * 83 + 50) % (h - 160) });
-          }
-
-          particles.forEach((p, index) => {
-            const center = centers[index % centers.length];
-            const dispersedX = 55 + p.x * (w - 110);
-            const dispersedY = 56 + p.y * (h - 112);
-            const aggregatedX = center.x + (p.x - 0.5) * (40 + dRatio * 35);
-            const aggregatedY = center.y + (p.y - 0.5) * (38 + dRatio * 30);
-            const x = aggregatedX * (1 - dRatio) + dispersedX * dRatio;
-            const y = aggregatedY * (1 - dRatio) + dispersedY * dRatio;
-            const pulse = Math.sin(frame * 0.025 + p.phase) * 1.4;
-            const radius = Math.max(3.5, 9 - state.particleSize / 90 + pulse);
-            drawHexParticle(x, y, radius, dRatio);
-          });
-
-          drawCanvasLabels(state, result);
-          frame += 1;
-        }
-
-        function seedParticles(count) {
-          particles = [];
-          for (let i = 0; i < count; i += 1) {
-            particles.push({
-              x: seededNoise(i * 19 + 3),
-              y: seededNoise(i * 31 + 7),
-              phase: seededNoise(i * 11 + 5) * Math.PI * 2
-            });
-          }
-        }
-
-        function seededNoise(seed) {
-          const value = Math.sin(seed * 999) * 10000;
-          return value - Math.floor(value);
-        }
-
-        function drawHexParticle(x, y, radius, dispersionRatio) {
-          ctx.beginPath();
-          for (let a = 0; a < 6; a += 1) {
-            const angle = Math.PI / 6 + a * Math.PI / 3;
-            const px = x + Math.cos(angle) * radius;
-            const py = y + Math.sin(angle) * radius;
-            if (a === 0) ctx.moveTo(px, py);
-            else ctx.lineTo(px, py);
-          }
-          ctx.closePath();
-          ctx.fillStyle = dispersionRatio > 0.55 ? "#1f8f78" : "#62746f";
-          ctx.strokeStyle = dispersionRatio > 0.55 ? "#0e5c4c" : "#41514d";
-          ctx.lineWidth = 1.5;
-          ctx.fill();
-          ctx.stroke();
-        }
-
-        function drawCanvasLabels(state, result) {
-          ctx.fillStyle = "rgba(255, 255, 255, 0.9)";
-          ctx.fillRect(46, 46, 330, 94);
-          ctx.strokeStyle = "#d8e1dc";
-          ctx.strokeRect(46, 46, 330, 94);
-          ctx.fillStyle = "#172126";
-          ctx.font = "700 18px Segoe UI, Malgun Gothic, Arial";
-          ctx.fillText("MXene 분산도 D = " + state.dispersion.toFixed(0) + "%", 62, 78);
-          ctx.font = "13px Segoe UI, Malgun Gothic, Arial";
-          ctx.fillText("A_eff = " + result.surfaceArea.toFixed(2) + " m²/L", 62, 104);
-          ctx.fillText("k = " + formatExp(result.rateConstant) + " s⁻¹", 62, 126);
-        }
-
-        inputs.forEach((input) => {
-          input.addEventListener("input", (event) => {
-            const key = event.target.dataset.key;
-            const value = clampValue(key, event.target.value, event.target.type === "number");
-            syncInputs(key, value);
-            updateLive();
-            setScenario(selectedScenario);
-          });
-          input.addEventListener("change", (event) => {
-            const key = event.target.dataset.key;
-            const value = clampValue(key, event.target.value, true);
-            syncInputs(key, value);
-            updateLive();
-            setScenario(selectedScenario);
-          });
-        });
-
-        document.getElementById("runDispersed").addEventListener("click", () => {
-          setScenario("dispersed");
-        });
-
-        document.getElementById("runAggregated").addEventListener("click", () => {
-          setScenario("aggregated");
-        });
-
-        document.getElementById("startExperiment").addEventListener("click", runSelectedExperiment);
-
-        document.getElementById("compareResults").addEventListener("click", compareExperiments);
-
-        document.getElementById("resetExperiment").addEventListener("click", () => {
-          experiments.dispersed = null;
-          experiments.aggregated = null;
-          Object.keys(defaults).forEach((key) => syncInputs(key, defaults[key]));
-          document.getElementById("surfaceDropCard").textContent = "-";
-          document.getElementById("rateDropCard").textContent = "-";
-          document.getElementById("optimumCard").textContent = "-";
-          document.getElementById("changeDispersion").textContent = "-";
-          document.getElementById("changeSurface").textContent = "-";
-          document.getElementById("changeRate").textContent = "-";
-          document.getElementById("changeYield").textContent = "-";
-          document.getElementById("runProgress").style.width = "0%";
-          document.getElementById("runPercent").textContent = "대기";
-          document.getElementById("finalFormulation").textContent = "실험 시작 후 판정됩니다.";
-          document.getElementById("finalEfficiencyMeaning").textContent = "전후 공정 효율 변화가 표시됩니다.";
-          document.getElementById("finalProductMeaning").textContent = "제형 안정성과 항산화 활성의 의미가 표시됩니다.";
-          setScenario("dispersed");
-          renderExplanation([
-            ["관찰", "실험 시작을 누르면 전후 변화량이 여기에 표시됩니다."],
-            ["원인", "분산도 변화가 MXene의 노출 표면적과 촉매 활성에 어떤 영향을 주는지 해석합니다."],
-            ["화학Ⅱ 연결", "촉매, 활성화 에너지, 반응 속도, 평형 이동 개념으로 결과를 설명합니다."],
-            ["제형 의미", "화장품 에멀젼의 안정성, 점도, 피부 흡수 유효 표면적과 연결합니다."]
-          ]);
-          reportBody.innerHTML = '<p>현재 조건에서는 화장품 에멀젼 내 MXene의 유효 표면적, 활성화 에너지 감소, 항산화 촉매 반응 속도 상수를 실시간 계산합니다.</p><p class="notice">분산 실험과 응집 실험 데이터가 모두 쌓여야 비교 분석이 가능합니다.</p>';
-          renderTable();
-          updateLive();
-        });
-
-        document.querySelectorAll(".tab-btn").forEach((button) => {
-          button.addEventListener("click", () => {
-            const target = button.dataset.tab;
-            document.querySelectorAll(".tab-btn").forEach((item) => item.classList.toggle("active", item === button));
-            document.querySelectorAll(".tab-panel").forEach((panel) => panel.classList.toggle("active", panel.id === target + "Tab"));
-          });
-        });
-
-        seedParticles(62);
-        setScenario("dispersed");
-        updateLive();
-        setInterval(updateLive, 90);
-      })();
-    </script>
+    <script src="./script.js"></script>
   </body>
 </html>
